@@ -1,0 +1,20 @@
+case,group,delta_tilt_deg,delta_azimuth_deg,cal_bias_pct,annual_pr,annual_pr_corr,annual_pr_bias_pp,annual_rel_error_pct,winter_avg_bias_pp,summer_avg_bias_pp,max_monthly_abs_bias_pp,max_monthly_rel_error_pct,equiv_annual_mwh_masked,equiv_inverters_masked
+"Reference (Ideal 25°, 180°, 0% cal)",reference,0.0,0.0,0.0,0.8082,0.8066,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+Thesis Tilt Tolerance (+0.5°),thesis_spec,0.5,0.0,0.0,0.8072,0.8056,-0.104,-0.13,-0.399,0.119,0.466,0.58,1.85,0.03
+Thesis Tilt Tolerance (-0.5°),thesis_spec,-0.5,0.0,0.0,0.8093,0.8077,0.106,0.13,0.408,-0.114,0.477,0.59,1.88,0.03
+"EKO MS-80 Cal Uncertainty (+0.7%, k=1.96)",thesis_spec,0.0,0.0,0.7,0.8026,0.801,-0.561,-0.7,-0.534,-0.582,0.597,0.74,9.96,0.17
+"EKO MS-80 + Thesis Combined (+0.5°, +0.7% cal)",thesis_spec,0.5,0.0,0.7,0.8016,0.8,-0.664,-0.82,-0.93,-0.464,0.976,1.21,11.79,0.2
+EKO MS-80 5-yr Stability (+0.5% drift),thesis_spec,0.0,0.0,0.5,0.8042,0.8026,-0.401,-0.5,-0.382,-0.417,0.427,0.53,7.13,0.12
+IEC 61724-1 Class A Tilt (+1.0°),iec_class_a,1.0,0.0,0.0,0.8063,0.8046,-0.203,-0.25,-0.788,0.244,0.921,1.14,3.6,0.06
+IEC 61724-1 Class A Tilt (-1.0°),iec_class_a,-1.0,0.0,0.0,0.8102,0.8087,0.203,0.25,0.826,-0.238,0.965,1.2,3.61,0.06
+IEC 61724-1 Class A Azimuth (+2.0°),iec_class_a,0.0,2.0,0.0,0.8062,0.8046,-0.206,-0.25,-0.064,-0.211,0.761,0.94,3.65,0.06
+Field Tilt Error (+3.0°),field_misalignment,3.0,0.0,0.0,0.803,0.8011,-0.549,-0.68,-2.26,0.797,2.642,3.28,9.75,0.16
+Field Tilt Error (-3.0°),field_misalignment,-3.0,0.0,0.0,0.8141,0.8127,0.602,0.75,2.596,-0.812,3.035,3.76,10.69,0.18
+Field Tilt Error (+5.0°),field_misalignment,5.0,0.0,0.0,0.8005,0.7985,-0.815,-1.01,-3.599,1.44,4.21,5.22,14.47,0.24
+Field Tilt Error (-5.0°),field_misalignment,-5.0,0.0,0.0,0.8182,0.8168,1.014,1.26,4.537,-1.499,5.308,6.58,18.0,0.3
+Field Tilt Error (+10.0°),field_misalignment,10.0,0.0,0.0,0.7978,0.7953,-1.131,-1.4,-6.429,3.461,7.548,9.36,20.09,0.34
+System 2107 Observed Azimuth (+9.3° W),field_misalignment,0.0,9.3,0.0,0.7971,0.7952,-1.147,-1.42,0.009,-1.749,3.687,4.57,20.37,0.34
+Bad Calibration / Soiled Sensor (+3.0%),bad_calibration,0.0,0.0,3.0,0.7847,0.7831,-2.349,-2.91,-2.236,-2.441,2.501,3.1,41.72,0.7
+Bad Calibration / Soiled Sensor (-5.0%),bad_calibration,0.0,0.0,-5.0,0.8508,0.8491,4.245,5.26,4.041,4.41,4.519,5.6,75.39,1.26
+Bad Calibration / Soiled Sensor (+5.0%),bad_calibration,0.0,0.0,5.0,0.7698,0.7682,-3.841,-4.76,-3.656,-3.99,4.089,5.07,68.21,1.14
+Severe Calibration Drift (+10.0%),bad_calibration,0.0,0.0,10.0,0.7348,0.7333,-7.333,-9.09,-6.98,-7.617,7.806,9.68,130.22,2.18

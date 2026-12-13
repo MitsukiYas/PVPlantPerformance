@@ -1,0 +1,229 @@
+case,group,month,pr_corr_bias_pp
+"Reference (Ideal 25°, 180°, 0% cal)",reference,1,0.0
+"Reference (Ideal 25°, 180°, 0% cal)",reference,2,0.0
+"Reference (Ideal 25°, 180°, 0% cal)",reference,3,0.0
+"Reference (Ideal 25°, 180°, 0% cal)",reference,4,0.0
+"Reference (Ideal 25°, 180°, 0% cal)",reference,5,0.0
+"Reference (Ideal 25°, 180°, 0% cal)",reference,6,0.0
+"Reference (Ideal 25°, 180°, 0% cal)",reference,7,0.0
+"Reference (Ideal 25°, 180°, 0% cal)",reference,8,0.0
+"Reference (Ideal 25°, 180°, 0% cal)",reference,9,0.0
+"Reference (Ideal 25°, 180°, 0% cal)",reference,10,0.0
+"Reference (Ideal 25°, 180°, 0% cal)",reference,11,0.0
+"Reference (Ideal 25°, 180°, 0% cal)",reference,12,0.0
+Thesis Tilt Tolerance (+0.5°),thesis_spec,1,-0.377
+Thesis Tilt Tolerance (+0.5°),thesis_spec,2,-0.353
+Thesis Tilt Tolerance (+0.5°),thesis_spec,3,-0.143
+Thesis Tilt Tolerance (+0.5°),thesis_spec,4,0.002
+Thesis Tilt Tolerance (+0.5°),thesis_spec,5,0.126
+Thesis Tilt Tolerance (+0.5°),thesis_spec,6,0.172
+Thesis Tilt Tolerance (+0.5°),thesis_spec,7,0.134
+Thesis Tilt Tolerance (+0.5°),thesis_spec,8,0.052
+Thesis Tilt Tolerance (+0.5°),thesis_spec,9,-0.088
+Thesis Tilt Tolerance (+0.5°),thesis_spec,10,-0.312
+Thesis Tilt Tolerance (+0.5°),thesis_spec,11,-0.417
+Thesis Tilt Tolerance (+0.5°),thesis_spec,12,-0.466
+Thesis Tilt Tolerance (-0.5°),thesis_spec,1,0.386
+Thesis Tilt Tolerance (-0.5°),thesis_spec,2,0.362
+Thesis Tilt Tolerance (-0.5°),thesis_spec,3,0.149
+Thesis Tilt Tolerance (-0.5°),thesis_spec,4,0.003
+Thesis Tilt Tolerance (-0.5°),thesis_spec,5,-0.156
+Thesis Tilt Tolerance (-0.5°),thesis_spec,6,-0.167
+Thesis Tilt Tolerance (-0.5°),thesis_spec,7,-0.129
+Thesis Tilt Tolerance (-0.5°),thesis_spec,8,-0.047
+Thesis Tilt Tolerance (-0.5°),thesis_spec,9,0.093
+Thesis Tilt Tolerance (-0.5°),thesis_spec,10,0.32
+Thesis Tilt Tolerance (-0.5°),thesis_spec,11,0.427
+Thesis Tilt Tolerance (-0.5°),thesis_spec,12,0.477
+"EKO MS-80 Cal Uncertainty (+0.7%, k=1.96)",thesis_spec,1,-0.527
+"EKO MS-80 Cal Uncertainty (+0.7%, k=1.96)",thesis_spec,2,-0.561
+"EKO MS-80 Cal Uncertainty (+0.7%, k=1.96)",thesis_spec,3,-0.553
+"EKO MS-80 Cal Uncertainty (+0.7%, k=1.96)",thesis_spec,4,-0.581
+"EKO MS-80 Cal Uncertainty (+0.7%, k=1.96)",thesis_spec,5,-0.57
+"EKO MS-80 Cal Uncertainty (+0.7%, k=1.96)",thesis_spec,6,-0.585
+"EKO MS-80 Cal Uncertainty (+0.7%, k=1.96)",thesis_spec,7,-0.565
+"EKO MS-80 Cal Uncertainty (+0.7%, k=1.96)",thesis_spec,8,-0.597
+"EKO MS-80 Cal Uncertainty (+0.7%, k=1.96)",thesis_spec,9,-0.565
+"EKO MS-80 Cal Uncertainty (+0.7%, k=1.96)",thesis_spec,10,-0.521
+"EKO MS-80 Cal Uncertainty (+0.7%, k=1.96)",thesis_spec,11,-0.531
+"EKO MS-80 Cal Uncertainty (+0.7%, k=1.96)",thesis_spec,12,-0.514
+"EKO MS-80 + Thesis Combined (+0.5°, +0.7% cal)",thesis_spec,1,-0.901
+"EKO MS-80 + Thesis Combined (+0.5°, +0.7% cal)",thesis_spec,2,-0.912
+"EKO MS-80 + Thesis Combined (+0.5°, +0.7% cal)",thesis_spec,3,-0.695
+"EKO MS-80 + Thesis Combined (+0.5°, +0.7% cal)",thesis_spec,4,-0.579
+"EKO MS-80 + Thesis Combined (+0.5°, +0.7% cal)",thesis_spec,5,-0.445
+"EKO MS-80 + Thesis Combined (+0.5°, +0.7% cal)",thesis_spec,6,-0.414
+"EKO MS-80 + Thesis Combined (+0.5°, +0.7% cal)",thesis_spec,7,-0.432
+"EKO MS-80 + Thesis Combined (+0.5°, +0.7% cal)",thesis_spec,8,-0.545
+"EKO MS-80 + Thesis Combined (+0.5°, +0.7% cal)",thesis_spec,9,-0.652
+"EKO MS-80 + Thesis Combined (+0.5°, +0.7% cal)",thesis_spec,10,-0.832
+"EKO MS-80 + Thesis Combined (+0.5°, +0.7% cal)",thesis_spec,11,-0.945
+"EKO MS-80 + Thesis Combined (+0.5°, +0.7% cal)",thesis_spec,12,-0.976
+EKO MS-80 5-yr Stability (+0.5% drift),thesis_spec,1,-0.377
+EKO MS-80 5-yr Stability (+0.5% drift),thesis_spec,2,-0.402
+EKO MS-80 5-yr Stability (+0.5% drift),thesis_spec,3,-0.396
+EKO MS-80 5-yr Stability (+0.5% drift),thesis_spec,4,-0.416
+EKO MS-80 5-yr Stability (+0.5% drift),thesis_spec,5,-0.408
+EKO MS-80 5-yr Stability (+0.5% drift),thesis_spec,6,-0.419
+EKO MS-80 5-yr Stability (+0.5% drift),thesis_spec,7,-0.405
+EKO MS-80 5-yr Stability (+0.5% drift),thesis_spec,8,-0.427
+EKO MS-80 5-yr Stability (+0.5% drift),thesis_spec,9,-0.405
+EKO MS-80 5-yr Stability (+0.5% drift),thesis_spec,10,-0.373
+EKO MS-80 5-yr Stability (+0.5% drift),thesis_spec,11,-0.38
+EKO MS-80 5-yr Stability (+0.5% drift),thesis_spec,12,-0.368
+IEC 61724-1 Class A Tilt (+1.0°),iec_class_a,1,-0.746
+IEC 61724-1 Class A Tilt (+1.0°),iec_class_a,2,-0.698
+IEC 61724-1 Class A Tilt (+1.0°),iec_class_a,3,-0.282
+IEC 61724-1 Class A Tilt (+1.0°),iec_class_a,4,0.009
+IEC 61724-1 Class A Tilt (+1.0°),iec_class_a,5,0.255
+IEC 61724-1 Class A Tilt (+1.0°),iec_class_a,6,0.351
+IEC 61724-1 Class A Tilt (+1.0°),iec_class_a,7,0.274
+IEC 61724-1 Class A Tilt (+1.0°),iec_class_a,8,0.108
+IEC 61724-1 Class A Tilt (+1.0°),iec_class_a,9,-0.17
+IEC 61724-1 Class A Tilt (+1.0°),iec_class_a,10,-0.617
+IEC 61724-1 Class A Tilt (+1.0°),iec_class_a,11,-0.824
+IEC 61724-1 Class A Tilt (+1.0°),iec_class_a,12,-0.921
+IEC 61724-1 Class A Tilt (-1.0°),iec_class_a,1,0.78
+IEC 61724-1 Class A Tilt (-1.0°),iec_class_a,2,0.733
+IEC 61724-1 Class A Tilt (-1.0°),iec_class_a,3,0.303
+IEC 61724-1 Class A Tilt (-1.0°),iec_class_a,4,0.011
+IEC 61724-1 Class A Tilt (-1.0°),iec_class_a,5,-0.389
+IEC 61724-1 Class A Tilt (-1.0°),iec_class_a,6,-0.327
+IEC 61724-1 Class A Tilt (-1.0°),iec_class_a,7,-0.297
+IEC 61724-1 Class A Tilt (-1.0°),iec_class_a,8,-0.089
+IEC 61724-1 Class A Tilt (-1.0°),iec_class_a,9,0.19
+IEC 61724-1 Class A Tilt (-1.0°),iec_class_a,10,0.648
+IEC 61724-1 Class A Tilt (-1.0°),iec_class_a,11,0.863
+IEC 61724-1 Class A Tilt (-1.0°),iec_class_a,12,0.965
+IEC 61724-1 Class A Azimuth (+2.0°),iec_class_a,1,-0.084
+IEC 61724-1 Class A Azimuth (+2.0°),iec_class_a,2,-0.085
+IEC 61724-1 Class A Azimuth (+2.0°),iec_class_a,3,-0.159
+IEC 61724-1 Class A Azimuth (+2.0°),iec_class_a,4,-0.18
+IEC 61724-1 Class A Azimuth (+2.0°),iec_class_a,5,-0.761
+IEC 61724-1 Class A Azimuth (+2.0°),iec_class_a,6,-0.157
+IEC 61724-1 Class A Azimuth (+2.0°),iec_class_a,7,-0.342
+IEC 61724-1 Class A Azimuth (+2.0°),iec_class_a,8,-0.133
+IEC 61724-1 Class A Azimuth (+2.0°),iec_class_a,9,-0.113
+IEC 61724-1 Class A Azimuth (+2.0°),iec_class_a,10,-0.132
+IEC 61724-1 Class A Azimuth (+2.0°),iec_class_a,11,-0.042
+IEC 61724-1 Class A Azimuth (+2.0°),iec_class_a,12,-0.022
+Field Tilt Error (+3.0°),field_misalignment,1,-2.14
+Field Tilt Error (+3.0°),field_misalignment,2,-1.998
+Field Tilt Error (+3.0°),field_misalignment,3,-0.781
+Field Tilt Error (+3.0°),field_misalignment,4,0.088
+Field Tilt Error (+3.0°),field_misalignment,5,0.809
+Field Tilt Error (+3.0°),field_misalignment,6,1.125
+Field Tilt Error (+3.0°),field_misalignment,7,0.891
+Field Tilt Error (+3.0°),field_misalignment,8,0.376
+Field Tilt Error (+3.0°),field_misalignment,9,-0.451
+Field Tilt Error (+3.0°),field_misalignment,10,-1.763
+Field Tilt Error (+3.0°),field_misalignment,11,-2.363
+Field Tilt Error (+3.0°),field_misalignment,12,-2.642
+Field Tilt Error (-3.0°),field_misalignment,1,2.447
+Field Tilt Error (-3.0°),field_misalignment,2,2.305
+Field Tilt Error (-3.0°),field_misalignment,3,0.976
+Field Tilt Error (-3.0°),field_misalignment,4,0.095
+Field Tilt Error (-3.0°),field_misalignment,5,-1.263
+Field Tilt Error (-3.0°),field_misalignment,6,-1.25
+Field Tilt Error (-3.0°),field_misalignment,7,-0.982
+Field Tilt Error (-3.0°),field_misalignment,8,-0.205
+Field Tilt Error (-3.0°),field_misalignment,9,0.631
+Field Tilt Error (-3.0°),field_misalignment,10,2.039
+Field Tilt Error (-3.0°),field_misalignment,11,2.713
+Field Tilt Error (-3.0°),field_misalignment,12,3.035
+Field Tilt Error (+5.0°),field_misalignment,1,-3.413
+Field Tilt Error (+5.0°),field_misalignment,2,-3.174
+Field Tilt Error (+5.0°),field_misalignment,3,-1.198
+Field Tilt Error (+5.0°),field_misalignment,4,0.25
+Field Tilt Error (+5.0°),field_misalignment,5,1.436
+Field Tilt Error (+5.0°),field_misalignment,6,1.997
+Field Tilt Error (+5.0°),field_misalignment,7,1.6
+Field Tilt Error (+5.0°),field_misalignment,8,0.722
+Field Tilt Error (+5.0°),field_misalignment,9,-0.655
+Field Tilt Error (+5.0°),field_misalignment,10,-2.799
+Field Tilt Error (+5.0°),field_misalignment,11,-3.765
+Field Tilt Error (+5.0°),field_misalignment,12,-4.21
+Field Tilt Error (-5.0°),field_misalignment,1,4.27
+Field Tilt Error (-5.0°),field_misalignment,2,4.032
+Field Tilt Error (-5.0°),field_misalignment,3,1.74
+Field Tilt Error (-5.0°),field_misalignment,4,0.209
+Field Tilt Error (-5.0°),field_misalignment,5,-2.042
+Field Tilt Error (-5.0°),field_misalignment,6,-2.679
+Field Tilt Error (-5.0°),field_misalignment,7,-1.578
+Field Tilt Error (-5.0°),field_misalignment,8,-0.241
+Field Tilt Error (-5.0°),field_misalignment,9,1.154
+Field Tilt Error (-5.0°),field_misalignment,10,3.567
+Field Tilt Error (-5.0°),field_misalignment,11,4.742
+Field Tilt Error (-5.0°),field_misalignment,12,5.308
+Field Tilt Error (+10.0°),field_misalignment,1,-6.116
+Field Tilt Error (+10.0°),field_misalignment,2,-5.624
+Field Tilt Error (+10.0°),field_misalignment,3,-1.891
+Field Tilt Error (+10.0°),field_misalignment,4,1.018
+Field Tilt Error (+10.0°),field_misalignment,5,3.385
+Field Tilt Error (+10.0°),field_misalignment,6,4.618
+Field Tilt Error (+10.0°),field_misalignment,7,3.802
+Field Tilt Error (+10.0°),field_misalignment,8,1.962
+Field Tilt Error (+10.0°),field_misalignment,9,-0.83
+Field Tilt Error (+10.0°),field_misalignment,10,-4.947
+Field Tilt Error (+10.0°),field_misalignment,11,-6.734
+Field Tilt Error (+10.0°),field_misalignment,12,-7.548
+System 2107 Observed Azimuth (+9.3° W),field_misalignment,1,-0.102
+System 2107 Observed Azimuth (+9.3° W),field_misalignment,2,-0.101
+System 2107 Observed Azimuth (+9.3° W),field_misalignment,3,-0.549
+System 2107 Observed Azimuth (+9.3° W),field_misalignment,4,-1.375
+System 2107 Observed Azimuth (+9.3° W),field_misalignment,5,-3.687
+System 2107 Observed Azimuth (+9.3° W),field_misalignment,6,-2.921
+System 2107 Observed Azimuth (+9.3° W),field_misalignment,7,-1.808
+System 2107 Observed Azimuth (+9.3° W),field_misalignment,8,-0.517
+System 2107 Observed Azimuth (+9.3° W),field_misalignment,9,-0.365
+System 2107 Observed Azimuth (+9.3° W),field_misalignment,10,-0.348
+System 2107 Observed Azimuth (+9.3° W),field_misalignment,11,0.118
+System 2107 Observed Azimuth (+9.3° W),field_misalignment,12,0.229
+Bad Calibration / Soiled Sensor (+3.0%),bad_calibration,1,-2.206
+Bad Calibration / Soiled Sensor (+3.0%),bad_calibration,2,-2.351
+Bad Calibration / Soiled Sensor (+3.0%),bad_calibration,3,-2.317
+Bad Calibration / Soiled Sensor (+3.0%),bad_calibration,4,-2.434
+Bad Calibration / Soiled Sensor (+3.0%),bad_calibration,5,-2.39
+Bad Calibration / Soiled Sensor (+3.0%),bad_calibration,6,-2.452
+Bad Calibration / Soiled Sensor (+3.0%),bad_calibration,7,-2.369
+Bad Calibration / Soiled Sensor (+3.0%),bad_calibration,8,-2.501
+Bad Calibration / Soiled Sensor (+3.0%),bad_calibration,9,-2.369
+Bad Calibration / Soiled Sensor (+3.0%),bad_calibration,10,-2.185
+Bad Calibration / Soiled Sensor (+3.0%),bad_calibration,11,-2.225
+Bad Calibration / Soiled Sensor (+3.0%),bad_calibration,12,-2.152
+Bad Calibration / Soiled Sensor (-5.0%),bad_calibration,1,3.987
+Bad Calibration / Soiled Sensor (-5.0%),bad_calibration,2,4.248
+Bad Calibration / Soiled Sensor (-5.0%),bad_calibration,3,4.187
+Bad Calibration / Soiled Sensor (-5.0%),bad_calibration,4,4.399
+Bad Calibration / Soiled Sensor (-5.0%),bad_calibration,5,4.319
+Bad Calibration / Soiled Sensor (-5.0%),bad_calibration,6,4.43
+Bad Calibration / Soiled Sensor (-5.0%),bad_calibration,7,4.28
+Bad Calibration / Soiled Sensor (-5.0%),bad_calibration,8,4.519
+Bad Calibration / Soiled Sensor (-5.0%),bad_calibration,9,4.281
+Bad Calibration / Soiled Sensor (-5.0%),bad_calibration,10,3.948
+Bad Calibration / Soiled Sensor (-5.0%),bad_calibration,11,4.021
+Bad Calibration / Soiled Sensor (-5.0%),bad_calibration,12,3.888
+Bad Calibration / Soiled Sensor (+5.0%),bad_calibration,1,-3.607
+Bad Calibration / Soiled Sensor (+5.0%),bad_calibration,2,-3.843
+Bad Calibration / Soiled Sensor (+5.0%),bad_calibration,3,-3.788
+Bad Calibration / Soiled Sensor (+5.0%),bad_calibration,4,-3.98
+Bad Calibration / Soiled Sensor (+5.0%),bad_calibration,5,-3.907
+Bad Calibration / Soiled Sensor (+5.0%),bad_calibration,6,-4.008
+Bad Calibration / Soiled Sensor (+5.0%),bad_calibration,7,-3.872
+Bad Calibration / Soiled Sensor (+5.0%),bad_calibration,8,-4.089
+Bad Calibration / Soiled Sensor (+5.0%),bad_calibration,9,-3.873
+Bad Calibration / Soiled Sensor (+5.0%),bad_calibration,10,-3.572
+Bad Calibration / Soiled Sensor (+5.0%),bad_calibration,11,-3.638
+Bad Calibration / Soiled Sensor (+5.0%),bad_calibration,12,-3.518
+Severe Calibration Drift (+10.0%),bad_calibration,1,-6.887
+Severe Calibration Drift (+10.0%),bad_calibration,2,-7.337
+Severe Calibration Drift (+10.0%),bad_calibration,3,-7.232
+Severe Calibration Drift (+10.0%),bad_calibration,4,-7.598
+Severe Calibration Drift (+10.0%),bad_calibration,5,-7.459
+Severe Calibration Drift (+10.0%),bad_calibration,6,-7.652
+Severe Calibration Drift (+10.0%),bad_calibration,7,-7.393
+Severe Calibration Drift (+10.0%),bad_calibration,8,-7.806
+Severe Calibration Drift (+10.0%),bad_calibration,9,-7.394
+Severe Calibration Drift (+10.0%),bad_calibration,10,-6.819
+Severe Calibration Drift (+10.0%),bad_calibration,11,-6.945
+Severe Calibration Drift (+10.0%),bad_calibration,12,-6.716
