@@ -1,0 +1,22 @@
+{
+  "model_type": "pvlib SAPM open_rack_glass_polymer + PVWatts DC + PVWatts Inverter (30 kW AC max)",
+  "calibration_period": "2020-01-01 to 2020-12-31 (healthy fleet median, POA>=100 W/m2, elev>10 deg, unshaded)",
+  "n_train_intervals": 13140,
+  "pdc0_inv_kw": 37.2,
+  "gamma_pdc": -0.0041,
+  "calibrated_system_loss_frac": 0.063,
+  "calibrated_system_loss_pct": 6.3,
+  "inverter_p_ac_max_kw": 30.0,
+  "inverter_eta_nom": 0.98,
+  "simple_linear_slope_kw_per_sun": 31.269,
+  "validation_split": {
+    "val_2021": "Full year 2021 (excluding SCADA dropouts)",
+    "val_2023_healthy": "2023 Jan-Jun & Aug-Oct (excluding July 2023 plant crash)"
+  },
+  "recommended_b4_anomaly_threshold": {
+    "basis": "Out-of-sample healthy residual P05 & 2.5*nRMSE on POA >= 200 W/m2, elev > 15 deg",
+    "peer_relative_drop_pct": -10.0,
+    "model_relative_drop_pct": -12.0,
+    "note": "Peer-based threshold (-10%) is tighter because fleet median cancels POA sensor azimuth/calibration error; model-based threshold (-12%) accounts for POA azimuth spread."
+  }
+}
