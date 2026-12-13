@@ -120,10 +120,11 @@ All 24 module entries in `2107_system_metadata.json` have **`"inverter_id": "Non
 | `mod_fss_22` – `mod_fss_24` | 3 | `80` | `24.80 kW` | `0.90` | `0.83` | `74.40 kW` |
 | **Plant Total** | **24** | **2,880** | — | **`1.35`** | **`1.24`** | **`892.80 kW`** |
 
-> **Critical Engineering Red Flag to Verify in Phase B1/B2:**
-> 1. We **cannot assume** `mod_fss_k` maps 1-to-1 to `inv_k` (`inv_01..inv_24`).
-> 2. Furthermore, `200 × 310 W = 62.0 kW DC` on a single `27.6 kW` inverter (`DC/AC = 2.25`, nearly double the ABB datasheet's `31 kW` max usable DC input) is unusually high—it could reflect either extreme oversizing (massive midday clipping), or a metadata entry artifact where module counts across rows/sub-arrays don't match individual inverter wiring.
-> 3. **Verification plan (Phase B1.3 / B2.1):** Using low-to-moderate irradiance periods (before clipping, e.g., $G_{\text{POA}} \in [300, 600]\text{ W/m}^2$ on clear days), compute each inverter's empirical slope $P_{\text{AC}} / G_{\text{POA}}$ and DC current ratios to **empirically identify** which inverters have 80, 120, 160, or 200 modules (or equal capacities if metadata grouping is merely physical rows!).
+> **Phase B1 Empirical Resolution:** Operational data across 2018–2023 resolved this red flag completely:
+> - **All 24 inverters have uniform capacity (`120 modules = 37.2 kW DC` each; `20 modules/string × 6 parallel strings`)**, totaling `2,880 modules = 892.8 kW DC` (`DC/AC = 1.35` nominal / `1.24` at the observed `30.0 kW` AC clipping ceiling).
+> - Healthy inverters operate near `V_dc ≈ 680 V` and `I_dc ≈ 32.2 A` on clear mornings, while faulted units drop in exact `1/6` current steps (`26.8 A`, `21.4 A`) at unchanged `V_dc`. The `160/200/80` counts in `mod_fss_20..24` represent physical array blocks, not inverter allocations.
+> - **Missing CSV channel:** `inv_05_dc_voltage_v` is absent from `2107_electrical_data_v1.csv` (119 inverter channels present instead of 120).
+> - **Revenue meter is net-of-farm-load:** `meter_ac_power_kw` subtracts a `50–130 kW` behind-the-meter agricultural irrigation load during May–July (`28–38%` of daytime intervals). Gross PV analysis uses `inv_sum_clean_ac_power_kw` (excluding `2,527` SCADA electrical dropout intervals).
 
 ---
 

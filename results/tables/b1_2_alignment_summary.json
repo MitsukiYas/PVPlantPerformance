@@ -1,0 +1,21 @@
+{
+  "output_file": "data\\processed\\plant_15min_si.parquet",
+  "n_rows": 211012,
+  "n_cols": 137,
+  "utc_start": "2017-11-01 07:00:00+00:00",
+  "utc_end": "2023-11-08 07:45:00+00:00",
+  "local_start": "2017-11-01 00:00:00",
+  "local_end": "2023-11-07 23:45:00",
+  "size_mb": 81.35,
+  "conversions": {
+    "ambient_temp_f -> ambient_temp_c": "(T_F - 32) * 5/9",
+    "wind_speed_mph -> wind_speed_ms": "v_mph * 0.44704",
+    "power_vs_energy": "All power signals (inv_XX_ac_power_kw, meter_ac_power_kw) verified as average kW power; 15-min energy (kWh) = P_kW * 0.25 h",
+    "timezone": "US/Pacific (DST-aware PST8PDT), stored on continuous 15-min UTC grid",
+    "interval_label": "Left-labeled [T, T+15min); solar position and clear-sky POA evaluated at midpoint T + 7.5 min"
+  },
+  "figures": [
+    "results\\figures\\b1_1_sample_week.png",
+    "results\\figures\\b1_2_clearsky_time_validation.png"
+  ]
+}

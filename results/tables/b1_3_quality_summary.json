@@ -1,0 +1,55 @@
+{
+  "n_total_15m": 211012,
+  "n_daytime_15m": 106665,
+  "n_active_sun_15m": 85199,
+  "duplicates_in_raw_files": 0,
+  "missing_column_vs_metadata": [
+    "inv_05_dc_voltage_v"
+  ],
+  "overall_valid_pct_all_hours": {
+    "poa_irradiance": 93.05,
+    "ambient_temp": 97.52,
+    "wind_speed": 97.58,
+    "revenue_meter": 99.84,
+    "all_24_inverters": 99.71
+  },
+  "overall_valid_pct_daytime": {
+    "poa_irradiance": 94.84,
+    "ambient_temp": 97.91,
+    "wind_speed": 97.95,
+    "revenue_meter": 99.81,
+    "all_24_inverters": 99.77
+  },
+  "flag_counts_15m": {
+    "poa_missing": 14557,
+    "poa_range": 100,
+    "poa_stale": 0,
+    "poa_morning_shade": 1582,
+    "temp_missing": 5136,
+    "temp_range": 0,
+    "temp_stale": 104,
+    "wind_missing": 5020,
+    "wind_at_floor_1mph": 1376,
+    "wind_stale_nonfloor": 80,
+    "meter_missing": 320,
+    "meter_range": 1,
+    "meter_stale": 27,
+    "intervals_any_inv_clipped": 9849,
+    "intervals_all_24_inv_clipped": 399,
+    "elec_scada_dropout_while_meter_active": 2527,
+    "plant_real_outage_both_zero": 141,
+    "meter_inv_mismatch": 16736
+  },
+  "meter_vs_inv_sum": {
+    "median_ratio": 0.9796,
+    "p10_ratio": 0.8314,
+    "p90_ratio": 1.0555,
+    "median_diff_kw": -9.26
+  },
+  "output_parquet": "data\\processed\\plant_15min_clean.parquet",
+  "output_size_mb": 84.28,
+  "figures": [
+    "results\\figures\\b1_3_data_quality_summary.png",
+    "results\\figures\\b1_3_meter_and_sensor_checks.png"
+  ]
+}

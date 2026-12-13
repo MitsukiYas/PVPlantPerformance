@@ -8,8 +8,8 @@ data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
-*.parquet
-*.csv
+data/**/*.parquet
+data/**/*.csv
 *.zip
 *.gz
 
