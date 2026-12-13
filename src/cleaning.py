@@ -21,7 +21,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from units_time import NUM_INVERTERS, PLANT_DC_KW, SITE_TZ
+try:
+    from src.units_time import NUM_INVERTERS, PLANT_DC_KW, SITE_TZ
+except ImportError:
+    from units_time import NUM_INVERTERS, PLANT_DC_KW, SITE_TZ
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 

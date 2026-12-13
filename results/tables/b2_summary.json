@@ -1,0 +1,246 @@
+{
+  "plant_dc_kw": 892.8000000000001,
+  "inverter_dc_kw": 37.2,
+  "gamma_datasheet": -0.0041,
+  "gamma_cec": -0.00440234,
+  "t_cell_annual_poa_weighted_avg_c": 41.96,
+  "n_total_months": 73,
+  "n_valid_pr_months_ge80pct": 64,
+  "n_valid_temp_months_ge80pct": 63,
+  "temperature_correction_impact": {
+    "winter_minus_summer_raw_pr": 0.0374,
+    "winter_minus_summer_pr_corr": -0.0296,
+    "winter_minus_summer_pr_stc25": -0.0367,
+    "seasonal_swing_reduction_pct": 21.1,
+    "calendar_month_std_raw_pr": 0.0309,
+    "calendar_month_std_pr_corr": 0.0224,
+    "calendar_month_std_reduction_pct": 27.5,
+    "calendar_month_range_raw_pr": 0.1141,
+    "calendar_month_range_pr_corr": 0.0685,
+    "sapm_vs_faiman_mean_abs_diff": 0.0074,
+    "cec_gamma_vs_datasheet_mean_diff": 0.0043
+  },
+  "overall_valid_months_median": {
+    "pr": 0.8032,
+    "pr_corr": 0.8045,
+    "pr_stc25": 0.8646
+  },
+  "abnormal_months": [
+    {
+      "year_month": "2018-02",
+      "pr": 0.679,
+      "pr_corr": 0.6521,
+      "cal_month_pr_corr_med": 0.807,
+      "pr_corr_vs_cal_med": -0.1549,
+      "valid_sync_pct": 92.7
+    },
+    {
+      "year_month": "2018-03",
+      "pr": 0.6876,
+      "pr_corr": 0.6629,
+      "cal_month_pr_corr_med": 0.8078,
+      "pr_corr_vs_cal_med": -0.1449,
+      "valid_sync_pct": 86.5
+    },
+    {
+      "year_month": "2018-06",
+      "pr": 0.7399,
+      "pr_corr": 0.7599,
+      "cal_month_pr_corr_med": 0.8175,
+      "pr_corr_vs_cal_med": -0.0576,
+      "valid_sync_pct": 100.0
+    },
+    {
+      "year_month": "2018-07",
+      "pr": 0.7104,
+      "pr_corr": 0.7322,
+      "cal_month_pr_corr_med": 0.7493,
+      "pr_corr_vs_cal_med": -0.0171,
+      "valid_sync_pct": 100.0
+    },
+    {
+      "year_month": "2018-08",
+      "pr": 0.6767,
+      "pr_corr": 0.6883,
+      "cal_month_pr_corr_med": 0.8178,
+      "pr_corr_vs_cal_med": -0.1295,
+      "valid_sync_pct": 100.0
+    },
+    {
+      "year_month": "2018-09",
+      "pr": 0.7027,
+      "pr_corr": 0.7187,
+      "cal_month_pr_corr_med": 0.8036,
+      "pr_corr_vs_cal_med": -0.0849,
+      "valid_sync_pct": 100.0
+    },
+    {
+      "year_month": "2018-12",
+      "pr": 0.7448,
+      "pr_corr": 0.7015,
+      "cal_month_pr_corr_med": 0.7684,
+      "pr_corr_vs_cal_med": -0.0669,
+      "valid_sync_pct": 100.0
+    },
+    {
+      "year_month": "2019-01",
+      "pr": 0.7504,
+      "pr_corr": 0.7124,
+      "cal_month_pr_corr_med": 0.7714,
+      "pr_corr_vs_cal_med": -0.059,
+      "valid_sync_pct": 99.9
+    },
+    {
+      "year_month": "2019-02",
+      "pr": 0.7473,
+      "pr_corr": 0.7012,
+      "cal_month_pr_corr_med": 0.807,
+      "pr_corr_vs_cal_med": -0.1058,
+      "valid_sync_pct": 100.0
+    },
+    {
+      "year_month": "2019-03",
+      "pr": 0.7366,
+      "pr_corr": 0.7139,
+      "cal_month_pr_corr_med": 0.8078,
+      "pr_corr_vs_cal_med": -0.0939,
+      "valid_sync_pct": 99.9
+    },
+    {
+      "year_month": "2020-01",
+      "pr": 0.8048,
+      "pr_corr": 0.7571,
+      "cal_month_pr_corr_med": 0.7714,
+      "pr_corr_vs_cal_med": -0.0143,
+      "valid_sync_pct": 99.9
+    },
+    {
+      "year_month": "2020-11",
+      "pr": 0.7919,
+      "pr_corr": 0.7635,
+      "cal_month_pr_corr_med": 0.798,
+      "pr_corr_vs_cal_med": -0.0345,
+      "valid_sync_pct": 100.0
+    },
+    {
+      "year_month": "2020-12",
+      "pr": 0.7763,
+      "pr_corr": 0.7379,
+      "cal_month_pr_corr_med": 0.7684,
+      "pr_corr_vs_cal_med": -0.0305,
+      "valid_sync_pct": 100.0
+    },
+    {
+      "year_month": "2021-10",
+      "pr": 0.7613,
+      "pr_corr": 0.7529,
+      "cal_month_pr_corr_med": 0.8071,
+      "pr_corr_vs_cal_med": -0.0542,
+      "valid_sync_pct": 100.0
+    },
+    {
+      "year_month": "2022-05",
+      "pr": 0.7645,
+      "pr_corr": 0.7728,
+      "cal_month_pr_corr_med": 0.8132,
+      "pr_corr_vs_cal_med": -0.0404,
+      "valid_sync_pct": 100.0
+    },
+    {
+      "year_month": "2022-07",
+      "pr": 0.7181,
+      "pr_corr": 0.7493,
+      "cal_month_pr_corr_med": 0.7493,
+      "pr_corr_vs_cal_med": 0.0,
+      "valid_sync_pct": 100.0
+    },
+    {
+      "year_month": "2022-08",
+      "pr": 0.7391,
+      "pr_corr": 0.7765,
+      "cal_month_pr_corr_med": 0.8178,
+      "pr_corr_vs_cal_med": -0.0413,
+      "valid_sync_pct": 100.0
+    },
+    {
+      "year_month": "2022-10",
+      "pr": 0.7231,
+      "pr_corr": 0.7408,
+      "cal_month_pr_corr_med": 0.8071,
+      "pr_corr_vs_cal_med": -0.0663,
+      "valid_sync_pct": 90.6
+    },
+    {
+      "year_month": "2023-07",
+      "pr": 0.6782,
+      "pr_corr": 0.7012,
+      "cal_month_pr_corr_med": 0.7493,
+      "pr_corr_vs_cal_med": -0.0481,
+      "valid_sync_pct": 99.1
+    }
+  ],
+  "top_3_inverters": [
+    {
+      "rank": 1,
+      "inverter": "inv_20",
+      "pr_corr_18_23": 0.8486,
+      "e_ac_mwh_18_23": 360.11,
+      "zero_day_hours": 215.5
+    },
+    {
+      "rank": 2,
+      "inverter": "inv_11",
+      "pr_corr_18_23": 0.8414,
+      "e_ac_mwh_18_23": 357.06,
+      "zero_day_hours": 167.2
+    },
+    {
+      "rank": 3,
+      "inverter": "inv_13",
+      "pr_corr_18_23": 0.8322,
+      "e_ac_mwh_18_23": 353.18,
+      "zero_day_hours": 363.5
+    }
+  ],
+  "bottom_5_inverters": [
+    {
+      "rank": 20,
+      "inverter": "inv_24",
+      "pr_corr_18_23": 0.766,
+      "e_ac_mwh_18_23": 325.21,
+      "zero_day_hours": 1656.2
+    },
+    {
+      "rank": 21,
+      "inverter": "inv_04",
+      "pr_corr_18_23": 0.7352,
+      "e_ac_mwh_18_23": 312.22,
+      "zero_day_hours": 1739.5
+    },
+    {
+      "rank": 22,
+      "inverter": "inv_02",
+      "pr_corr_18_23": 0.7213,
+      "e_ac_mwh_18_23": 306.34,
+      "zero_day_hours": 1736.0
+    },
+    {
+      "rank": 23,
+      "inverter": "inv_07",
+      "pr_corr_18_23": 0.7042,
+      "e_ac_mwh_18_23": 299.18,
+      "zero_day_hours": 2389.8
+    },
+    {
+      "rank": 24,
+      "inverter": "inv_06",
+      "pr_corr_18_23": 0.6981,
+      "e_ac_mwh_18_23": 296.6,
+      "zero_day_hours": 2004.5
+    }
+  ],
+  "figures": [
+    "results\\figures\\b2_2_pr_temperature_correction.png",
+    "results\\figures\\b2_3_monthly_yoy_and_ranking.png"
+  ]
+}
