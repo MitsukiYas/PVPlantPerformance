@@ -187,6 +187,8 @@ def apply_quality_flags(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
 
         f_valid = ~(f_miss | f_rng | f_stale)
 
+        new_cols[f"flag_inv_{i:02d}_ac_range"] = f_rng
+        new_cols[f"flag_inv_{i:02d}_dc_range"] = f_v_rng | f_c_rng
         new_cols[f"flag_inv_{i:02d}_range"] = f_any_rng
         new_cols[f"flag_inv_{i:02d}_clipped"] = f_clip
         new_cols[f"flag_inv_{i:02d}_stale"] = f_stale
@@ -214,11 +216,12 @@ def apply_quality_flags(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
         (inv_sum_clean_kw > 50.0) & (meter_clean > 50.0)
     )
 
-    # Distinguish SCADA electrical dropout (all inverters = 0 while meter > 50 kW) from real plant outage (both = 0)
+    # Distinguish SCADA electrical dropout (all inverters <= 1 kW while meter exports > 5 kW)
+    # Using > 5 kW captures morning/evening dropout shoulders that > 50 kW previously missed.
     flag_elec_scada_dropout = (
-        (out["solar_elevation_deg"] > 5.0)
+        is_daytime
         & (inv_sum_clean_kw <= 1.0)
-        & (meter_clean > 50.0)
+        & (meter_clean > 5.0)
     ).fillna(False)
 
     flag_plant_real_outage = (

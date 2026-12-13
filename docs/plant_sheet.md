@@ -9,23 +9,25 @@ Source: `data/raw/metadata/2107_system_metadata.json` (NREL PVDAQ / OpenEI Submi
 | **System ID / Public Name** | `2107` — *Farm Solar Array* | Site ID `7211` (`FSA_1`) |
 | **Location** | Arbuckle, CA, USA | Agricultural area (Sacramento Valley) |
 | **Coordinates / Elevation** | `38.996306° N`, `122.134111° W`, `10.0 m` | Köppen climate: `Csa` (hot-summer Mediterranean) |
-| **Commissioned (`started_on`)** | `2017-01-01` (modules `start_on: 2017-11-01`) | Data starts `2018-12-15` |
+| **Commissioned (`started_on`)** | `2017-01-01` (modules `start_on: 2017-11-01`) | Base electrical/irradiance CSVs start `2017-11-01`; meter CSV starts `2017-01-01` (contradicting metadata JSON's `first_timestamp: 2018-12-15`) |
 | **Reported DC Capacity** | `893.0 kW DC` | Sum of 2,880 × 310 W modules = `892.8 kW DC` |
-| **Nominal / Max AC Capacity** | `662.4 kW AC` nominal / `720.0 kW AC` max | 24 × ABB `TRIO-27.6-TL-OUTD-S1B` (27.6 kW nom / 30.0 kW max) |
-| **Plant-level DC/AC Ratio** | `1.348` (nominal) / `1.240` (at 30 kW max AC) | Varies significantly by inverter group (see §4) |
-| **Mounting** | Fixed ground-mount (`Schletter`, `mnt_fss_1`) | Open-rack, fixed tilt **`25.0°`**, azimuth **`180.0°`** (true south) |
-| **Timezone** | `PST8PDT` (`US/Pacific`) | Must verify DST transitions empirically in Phase B1.2 |
-| **Timestamp Convention** | `time_interval: "L"` (left-labeled / start of interval) | Must verify against clear-sky solar noon in Phase B1.2 |
-| **Dataset Span (incl. S3 increments)** | `2018-12-15` through `2025` (~7 years) | Metadata JSON covers through `2023-11-15`; 2024 & 2025 CSV increments exist on OEDI S3 |
-| **Resolution** | `5–15 min` | Electrical is higher-rate (5 min in base, verify 2024/2025); meter & 2025 env/irr are 15 min |
-| **Total Channels** | `125` | 120 inverter channels (24 × 5) + 1 meter + 4 weather/irradiance |
+| **Nominal / Max AC Capacity** | `662.4 kW AC` nominal / `720.0 kW AC` max | 24 × ABB `TRIO-27.6-TL-OUTD-S1B` (`27.6 kW` nominal / `30.0 kW` max AC at $\cos\varphi=1$; ABB/FIMER datasheet) |
+| **Plant-level DC/AC Ratio** | `1.348` (nominal) / `1.240` (at 30 kW max AC) | Uniform across all 24 inverters (`37.2 kW DC` each, verified in Phase B1) |
+| **Mounting** | Fixed ground-mount (`Schletter`, `mnt_fss_1`) | Open-rack, metadata tilt **`25.0°`**, azimuth **`180.0°`** (true south) |
+| **Timezone** | `PST8PDT` (`US/Pacific`) | Verified DST-aware `US/Pacific` empirically in Phase B1.2 |
+| **Timestamp Convention** | `time_interval: "L"` (left-labeled / start of interval) | Verified left-labeled `[T, T+15min)` in Phase B1.2 |
+| **Selected Base Dataset Span** | `2017-11-01` through `2023-11-07` (~6.0 years) | 4 base Solar Data Prize CSVs (`466.6 MB`); optional 2024–2025 OEDI increments excluded per scope decision |
+| **Resolution** | `5 min` (electrical, irradiance) / `15 min` (env, meter) | Aligned to common 15-min UTC grid (`211,012` intervals) |
+| **Total Channels** | `125` in metadata / **`124` in raw CSVs** | `119` inverter channels (`inv_05_dc_voltage_v` absent from CSV) + `1` meter + `4` weather/irradiance |
 
 ---
 
 ## 2. Equipment Datasheets Summary
 
 ### 2.1 PV Module — Hyundai `HiS-M310TI`
-> **Metadata Discrepancy:** `2107_system_metadata.json` lists `"type": "mono-Si"`, whereas both the manufacturer datasheet and the `pvlib` CEC database (`Hyundai_Heavy_Industries_Green_Energy_Co__HiS_M310TI`) confirm `Multi-c-Si` (multi-crystalline silicon).
+> **Metadata & CEC Database Discrepancies:**
+> 1. `2107_system_metadata.json` lists `"type": "mono-Si"`, whereas both the Hyundai TI-Series datasheet and `pvlib`'s CEC database (`Hyundai_Heavy_Industries_Green_Energy_Co__HiS_M310TI`) confirm **`Multi-c-Si`** (multi-crystalline silicon).
+> 2. `pvlib`'s CEC record lists `N_s = 60` cells, which is a known SAM/CEC entry quirk—its electrical parameters ($V_{oc} = 45.3\text{ V}$, $V_{mp} = 36.0\text{ V}$) and physical dimensions ($1.960 \times 0.998\text{ m}$) confirm a **72-cell** module. Avoid relying blindly on CEC `N_s` in single-diode modeling (Phase B3.1).
 
 | Parameter (STC: 1000 W/m², 25 °C, AM 1.5) | Datasheet Spec | `pvlib` CEC Database Value |
 |---|---|---|
@@ -56,7 +58,7 @@ Three-phase transformerless string inverter (`-S1B` = US 480 V variant with inte
 | Nominal Grid AC Voltage / Frequency | `480 V` 3-phase / `60 Hz` | `Vac = 480 V` |
 
 ### 2.3 Thesis Reference Pyranometer — EKO `MS-80` (for Phase B5.3 Sensor Error Study)
-Used as the reference sensor specification connecting this plant analysis to the thesis alignment mechanism (IEC 61724-1 tolerance: **$\pm 0.5^\circ$**).
+Used as the reference sensor specification connecting this plant analysis to the thesis alignment mechanism (thesis mechanical alignment target: **$\pm 0.5^\circ$**, which is 2× stricter than IEC 61724-1:2021 Class A's **$\pm 1^\circ$ tilt / $\pm 2^\circ$ azimuth** requirement).
 
 | Parameter | Specification (ISO 9060:2018 Class A, Spectrally Flat, Fast-Response) |
 |---|---|
@@ -124,7 +126,7 @@ All 24 module entries in `2107_system_metadata.json` have **`"inverter_id": "Non
 > - **All 24 inverters have uniform capacity (`120 modules = 37.2 kW DC` each; `20 modules/string × 6 parallel strings`)**, totaling `2,880 modules = 892.8 kW DC` (`DC/AC = 1.35` nominal / `1.24` at the observed `30.0 kW` AC clipping ceiling).
 > - Healthy inverters operate near `V_dc ≈ 680 V` and `I_dc ≈ 32.2 A` on clear mornings, while faulted units drop in exact `1/6` current steps (`26.8 A`, `21.4 A`) at unchanged `V_dc`. The `160/200/80` counts in `mod_fss_20..24` represent physical array blocks, not inverter allocations.
 > - **Missing CSV channel:** `inv_05_dc_voltage_v` is absent from `2107_electrical_data_v1.csv` (119 inverter channels present instead of 120).
-> - **Revenue meter is net-of-farm-load:** `meter_ac_power_kw` subtracts a `50–130 kW` behind-the-meter agricultural irrigation load during May–July (`28–38%` of daytime intervals). Gross PV analysis uses `inv_sum_clean_ac_power_kw` (excluding `2,527` SCADA electrical dropout intervals).
+> - **Revenue meter is net-of-farm-load:** `meter_ac_power_kw` subtracts a `50–130 kW` behind-the-meter agricultural irrigation load during May–July (`28–38%` of daytime intervals). Gross PV analysis uses `inv_sum_clean_ac_power_kw` (excluding `2,752` SCADA electrical dropout intervals).
 
 ---
 
@@ -178,7 +180,16 @@ For every inverter `XX` from `01` to `24` (`inv_fss_1` .. `inv_fss_24`):
 - **S3 Prefix:** `s3://oedi-data-lake/pvdaq/2023-solar-data-prize/2107_OEDI/`
 - **License:** **Creative Commons Attribution 4.0 International (CC BY 4.0)**.
 - **Citation:** Deline, C., Perry, K., Deceglie, M., Muller, M., Sekulic, W., & Jordan, D. (2021). *Photovoltaic Data Acquisition (PVDAQ) Public Datasets* [Data set]. Open Energy Data Initiative (OEDI), National Renewable Energy Laboratory (NREL). `https://doi.org/10.25984/1846021`
-- **File Versioning Discovery (from `change_log_2023_Solar_Data_Prize_20250227.pdf`):**
-  - `2107_electrical_data_v1.csv` (418.25 MB) is the **corrected** base electrical file (fixes header typo `inv_15_ac_power_iinv_149653` → `inv_15_ac_power_inv_149653`).
-  - `2107_electrical_data.csv` (418.25 MB) is the **superseded** version and must be **skipped** in Phase B1.1.
-  - Active dataset totals **12 CSV files (~624.4 MB)** across base (2018–2023), 2024, and 2025 increments.
+- **File Versioning & Selected Scope (from `change_log_2023_Solar_Data_Prize_20250227.pdf`):**
+  - `2107_electrical_data_v1.csv` (`438.57 MB`) is the **corrected** base electrical file (fixes header typo `inv_15_ac_power_iinv_149653` → `inv_15_ac_power_inv_149653`).
+  - `2107_electrical_data.csv` is the **superseded** version and is **skipped** by `src/download.py`.
+  - Selected project scope uses the **4 base Solar Data Prize CSVs (`466.58 MB` total, `2017-11-01` to `2023-11-09`)**; optional 2024–2025 OEDI increments are excluded per scope decision.
+
+## 8. Equipment & Standard References
+
+1. **Deline, C., Perry, K., Deceglie, M., Muller, M., Sekulic, W., & Jordan, D. (2021).** *Photovoltaic Data Acquisition (PVDAQ) Public Datasets.* Open Energy Data Initiative (OEDI), NREL, Submission 4568. `https://doi.org/10.25984/1846021` (CC BY 4.0).
+2. **Hyundai Heavy Industries Green Energy Co., Ltd.** *TI-Series Multi-Crystalline Photovoltaic Module `HiS-M310TI` (72-cell, 310 W) Technical Datasheet*, cross-checked against `pvlib` CEC Module Database (`SAM 2018.11.11 r2`).
+3. **ABB / FIMER.** *`TRIO-27.6-TL-OUTD-US-480` (`-S1B`) Three-Phase String Inverter Technical Datasheet* (`27.6 kW` nominal / `30.0 kW` max AC at $\cos\varphi = 1.0$, `30,670 VA` max apparent power), cross-checked against `pvlib` CEC Inverter Database.
+4. **EKO Instruments.** *`MS-80` Pyranometer (ISO 9060:2018 Class A Spectrally Flat Fast-Response) Datasheet* (WRR ISO 17025 calibration uncertainty `< 0.7%` at $k = 1.96$, tilt response `< ±0.2%`, 95% response `< 0.5 s`).
+5. **IEC 61724-1:2021.** *Photovoltaic system performance – Part 1: Monitoring* (Class A POA alignment: `±1°` tilt, `±2°` azimuth).
+

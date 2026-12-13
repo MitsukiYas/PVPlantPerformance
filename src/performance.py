@@ -283,11 +283,14 @@ def run_phase_b2(df: pd.DataFrame) -> dict:
             t_ref_corr_c=t_cell_annual_avg,
         )
         valid_months_yr = int(plant_monthly[(plant_monthly["year"] == yr) & plant_monthly["is_valid_month"]].shape[0])
+        is_full_calendar_year = (grp["timestamp_local"].min().month == 1) and (grp["timestamp_local"].max().month == 12)
         annual_rows.append(
             {
                 "year": yr,
+                "period_covered": f"{grp['timestamp_local'].min().strftime('%Y-%m-%d')} to {grp['timestamp_local'].max().strftime('%Y-%m-%d')}",
+                "is_full_year": is_full_calendar_year,
                 "valid_months": valid_months_yr,
-                "valid_sync_pct": round(100.0 * float(m_sync.sum()) / max(int(grp["is_daytime"].sum()), 1), 1),
+                "valid_sync_pct_of_covered": round(100.0 * float(m_sync.sum()) / max(int(grp["is_daytime"].sum()), 1), 1),
                 "e_ac_mwh_valid": round(met["e_ac_kwh"] / 1000.0, 1),
                 "h_poa_kwh_m2_valid": round(met["h_poa_kwh_m2"], 1),
                 "pr": round(met["pr"], 4),

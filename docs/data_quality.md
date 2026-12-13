@@ -62,10 +62,12 @@ Raw/SI measurements are **never deleted or overwritten**; instead, explicit bool
 | `flag_temp_missing / stale` | `NaN` or `≥ 16` identical intervals (4 h); range `[-15, 55] °C` | `5,136 / 104` | `environment_data` starts `2017-12-01` and ends `2023-10-31`, plus Oct 2020 outage |
 | `flag_wind_missing / stale` | `NaN` or `≥ 16` identical non-floor intervals (`> 0.46 m/s`) | `5,020 / 80` | `1,376` intervals sit at the anemometer's `1.0 mph` (`0.447 m/s`) floor and are **not** marked invalid |
 | `flag_meter_missing / range / stale` | `NaN`, outside `[-5, 750] kW`, or `≥ 6` identical non-clipped | `320 / 1 / 27` | Catches the single `1,783.68 kW` spike (`2018-02-18 12:30`) |
-| `flag_inv_XX_range` | `P_ac ∉ [-0.5, 31] kW`, `V_dc ∉ [0, 1000] V`, `I_dc ∉ [0, 70] A` | per-inverter | Catches impossible spikes (e.g. `inv_07 = 105.34 kW`) |
+| `flag_inv_XX_ac_range` / `dc_range` | `P_ac ∉ [-0.5, 31] kW` (AC); `V_dc ∉ [0, 1000] V` or `I_dc ∉ [0, 70] A` (DC) | 2 AC + 2 DC rows | Separated AC vs. DC range flags (`inv_04`: 1 AC spike; `inv_06`: 1 DC current spike; `inv_07`: 1 AC `105.34 kW` + 1 DC voltage spike); `flag_inv_XX_valid` gates on AC power validity |
 | `flag_inv_XX_clipped` | `P_ac ≥ 29.5 kW` (valid range) | `9,849` (≥1 inv) | Normal AC clipping at 30 kW ceiling (`399` intervals with all 24 clipped); excluded from stale-sensor checks and distinguished from faults |
-| `flag_elec_scada_dropout` | Daytime `inv_sum ≤ 1 kW` while `meter > 50 kW` | `2,527` (`631.8 h`) | **Inverter SCADA comms outage** (not real plant downtime—concentrated in Jun–Aug 2021 and Jun 2022) |
+| `flag_elec_scada_dropout` | Daytime `inv_sum ≤ 1 kW` while `meter > 5 kW` | `2,752` (`688.0 h`) | **Inverter SCADA comms outage** (not real plant downtime—concentrated in Jun–Aug 2021 and Jun 2022; `> 5 kW` threshold catches sunrise/sunset dropout shoulders cleanly) |
 | `flag_plant_real_outage` | Daytime `POA > 100`, `inv_sum ≤ 1 kW`, AND `meter ≤ 5 kW` | `141` (`35.25 h`) | Confirmed plant-wide shutdown/grid outage |
+
+*Note on partial 5-minute bins:* All `106,665` daytime 15-min electrical intervals contain `3/3` five-minute samples (`100%` complete). For irradiance, `411` daytime intervals (`0.39%`) contain `1/3` or `2/3` five-minute samples (`n_irr_5m ∈ {1, 2}`); these are retained and tracked via `n_irr_5m`.
 
 ---
 
@@ -78,7 +80,7 @@ Raw/SI measurements are **never deleted or overwritten**; instead, explicit bool
 | **Ambient Temperature** | `97.52%` | `97.91%` | Main gaps: Nov 2017, Oct 2020 (~60% valid), Nov 2023 |
 | **Wind Speed** | `97.58%` | `97.95%` | Same weather-station gaps as ambient temperature |
 | **Revenue Meter** | `99.84%` | `99.81%` | Nearly continuous across entire 6-year span |
-| **All 24 Inverters Valid** | `99.71%` | `99.77%` | High telemetry availability (note: `2,527` intervals of all-zero SCADA dropout are flagged separately via `flag_elec_scada_dropout`) |
+| **All 24 Inverters Valid** | `99.71%` | `99.77%` | High telemetry availability (note: `2,752` intervals of all-zero SCADA dropout are flagged separately via `flag_elec_scada_dropout`) |
 
 Full month-by-month breakdown is saved in [b1_3_monthly_data_quality.csv](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/tables/b1_3_monthly_data_quality.csv) and visualized in [b1_3_data_quality_summary.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b1_3_data_quality_summary.png).
 
@@ -88,19 +90,30 @@ Comparing `meter_ac_power_kw` against `inv_sum_clean_ac_power_kw` (`results/figu
 2. **Behind-the-meter farm load regime (`16,736` flagged intervals, concentrated May–July):** During California's peak agricultural irrigation season (May–July, `28%–38%` of daytime intervals vs. `3.7%` in January), `meter_ac_power_kw` runs a clean, parallel **`50–130 kW` below** `0.985 × inv_sum` (visible day-by-day on Jun 25 & Jun 28 in `b1_1_sample_week.png`). Because this is a **net export meter** on an operating farm (*Farm Solar Array*), using `meter_ac_power_kw` as gross PV output would falsely look like a 12–18% summer plant fault.
 - **Decision for Phase B2+:** Use **`inv_sum_clean_ac_power_kw`** (excluding `flag_elec_scada_dropout`) as the authoritative gross PV AC generation signal for plant Performance Ratio and expected-power modeling, while keeping `meter_ac_power_kw` for SCADA-dropout verification and secondary cross-checks.
 
-### 5.3 Multi-Year POA Irradiance Sensor Stability (2018–2023)
-Auditing midday clear-sky ratios (`p95(POA_meas / POA_cs)`) across all 6 years (`results/tables/b1_3_sensor_stability_annual.csv` and right panel of `b1_3_meter_and_sensor_checks.png`) shows **no step changes, replacements, or long-term calibration drift**:
-- **Summer (Jun–Aug) `p95`:** `1.042` (2018), `1.072` (2019), `1.066` (2020), `1.041` (2021), `1.076` (2022), `1.054` (2023) — stable within `±1.8%` across 6 years (small year-to-year dips in 2018 and 2021 correspond to Northern California summer wildfire smoke haze!).
-- **Winter (Dec–Feb) `p95`:** `1.198` (2018), `1.209` (2019), `1.190` (2020), `1.215` (2021), `1.209` (2022), `1.200` (2023) — rock-steady within `±1.0%` across 6 years. The winter elevation over default Ineichen clear-sky reflects Arbuckle's crisp low-turbidity winter air (confirmed by normal winter unclipped PR of `0.81–0.88`, proving the POA sensor and modules remain co-planar).
+### 5.3 Multi-Year POA Irradiance Sensor Stability & Empirical Azimuth Misalignment Discovery (2018–2023)
+Auditing midday clear-sky ratios (`p95(POA_meas / POA_cs)`, using Ineichen & Perez, 2002 + Hay & Davies, 1980) across all 6 years (`results/tables/b1_3_sensor_stability_annual.csv` and right panel of `b1_3_meter_and_sensor_checks.png`) shows **no step changes, replacements, or long-term calibration drift**:
+- **Summer (Jun–Aug) `p95`:** `1.042` (2018), `1.072` (2019), `1.066` (2020), `1.041` (2021), `1.076` (2022), `1.054` (2023) — stable within `±1.8%` across 6 years.
+- **Winter (Dec–Feb) `p95`:** `1.198` (2018), `1.209` (2019), `1.190` (2020), `1.215` (2021), `1.209` (2022), `1.200` (2023) — rock-steady within `±1.0%` across 6 years.
+- **Empirical POA Sensor Azimuth Misalignment (~9° West of Array):** Fitting clear-sky geometry across 5 cloudless days spanning all 4 seasons reveals that `POA_meas` best-fits **`azimuth = 187.5°`** (`RMSE` drops from `73.8 → 55.3 W/m²`), whereas the PV array's own unclipped median DC current best-fits **`azimuth = 178.2°`** with **`I_dc @ 1000 W/m² = 51.37 A`** (a `99.6%` exact match to Hyundai's datasheet `6 strings × 8.6 A = 51.60 A`). This **~9.3° westward azimuth mismatch** (far outside IEC 61724-1:2021 Class A's `±2°` azimuth limit) is independent of Linke turbidity and explains why:
+  1. `POA_meas` peaks ~10–12 min later than solar noon while cloud-transient lag against inverters is `0.0 min` (`r = 0.912`);
+  2. Instantaneous `P / POA` runs systematically high in the morning (`07:00–10:00`) and slightly low in the late afternoon (`17:00–19:00`), which we will explicitly inspect in Phase B3.3 model validation and tie directly to the thesis sensor-alignment study in Phase B5.3.
 
 ---
 
 ## 6. Generated Phase B1 Artifacts
 - Code: [download.py](file:///C:/Users/Pedro/Documents/pv-plant-performance/src/download.py), [units_time.py](file:///C:/Users/Pedro/Documents/pv-plant-performance/src/units_time.py), [cleaning.py](file:///C:/Users/Pedro/Documents/pv-plant-performance/src/cleaning.py)
-- Clean dataset (git-ignored): `data/processed/plant_15min_clean.parquet` (`211,012` rows, `84.28 MB`)
+- Clean dataset (git-ignored): `data/processed/plant_15min_clean.parquet` (`211,012` rows, `84.33 MB`)
 - Figures:
   - [b1_1_sample_week.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b1_1_sample_week.png)
   - [b1_2_clearsky_time_validation.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b1_2_clearsky_time_validation.png)
   - [b1_3_data_quality_summary.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b1_3_data_quality_summary.png)
   - [b1_3_meter_and_sensor_checks.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b1_3_meter_and_sensor_checks.png)
 - Tables: [b1_3_monthly_data_quality.csv](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/tables/b1_3_monthly_data_quality.csv), [b1_3_sensor_stability_annual.csv](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/tables/b1_3_sensor_stability_annual.csv)
+
+## 7. References
+1. **Deline, C. et al. (2021).** *Photovoltaic Data Acquisition (PVDAQ) Public Datasets.* NREL / OEDI Submission 4568. `https://doi.org/10.25984/1846021` (CC BY 4.0).
+2. **IEC 61724-1:2021.** *Photovoltaic system performance – Part 1: Monitoring.*
+3. **Ineichen, P., & Perez, R. (2002).** A new airmass independent formulation for the Linke turbidity coefficient. *Solar Energy*, 73(3), 151–157. `https://doi.org/10.1016/S0038-092X(02)00045-2`
+4. **Hay, J. E., & Davies, J. A. (1980).** Calculation of the solar radiation incident on an inclined surface. *Proc. First Canadian Solar Radiation Data Workshop*, pp. 59–72.
+5. **Holmgren, W. F., Hansen, C. W., & Mikofski, M. A. (2018).** pvlib python: a python package for modeling solar energy systems. *JOSS*, 3(29), 884. `https://doi.org/10.21105/joss.00884`
+

@@ -2,7 +2,7 @@
 
 Performance evaluation (IEC 61724-1), `pvlib` expected-power modeling, inverter-level fault detection, energy loss quantification, and irradiance sensor error sensitivity study using open operational data from the NREL PVDAQ **Farm Solar Array** (System 2107).
 
-> Status: Project initialized (Phase B0).
+> Status: Phases B0, B1, and B2 completed and audited (ready for Phase B3).
 
 ## Project Structure
 

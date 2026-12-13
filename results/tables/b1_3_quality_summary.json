@@ -36,7 +36,7 @@
     "meter_stale": 27,
     "intervals_any_inv_clipped": 9849,
     "intervals_all_24_inv_clipped": 399,
-    "elec_scada_dropout_while_meter_active": 2527,
+    "elec_scada_dropout_while_meter_active": 2752,
     "plant_real_outage_both_zero": 141,
     "meter_inv_mismatch": 16736
   },
@@ -47,7 +47,7 @@
     "median_diff_kw": -9.26
   },
   "output_parquet": "data\\processed\\plant_15min_clean.parquet",
-  "output_size_mb": 84.28,
+  "output_size_mb": 84.33,
   "figures": [
     "results\\figures\\b1_3_data_quality_summary.png",
     "results\\figures\\b1_3_meter_and_sensor_checks.png"

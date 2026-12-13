@@ -11,7 +11,7 @@ Solar irradiance ($G$, in $\text{W/m}^2$) is the instantaneous solar power per u
 - **GHI (Global Horizontal Irradiance):** Total solar irradiance on a flat horizontal surface:
   $$G_{\text{GHI}} = G_{\text{DNI}} \cos(\theta_z) + G_{\text{DHI}}$$
   where $G_{\text{DNI}}$ is Direct Normal Irradiance, $G_{\text{DHI}}$ is Diffuse Horizontal Irradiance, and $\theta_z$ is the solar zenith angle.
-- **POA (Plane-of-Array Irradiance, $G_i$):** Total irradiance incident on the tilted, oriented surface of the PV modules (for System 2107: fixed tilt $\beta = 25^\circ$, azimuth $\gamma = 180^\circ$ south). Transposition models (e.g., Perez, Hay-Davies, isotropic) decompose POA into three physical components:
+- **POA (Plane-of-Array Irradiance, $G_i$):** Total irradiance incident on the tilted, oriented surface of the PV modules (for System 2107: fixed tilt $\beta = 25^\circ$, azimuth $\gamma = 180^\circ$ south). Transposition models (e.g., Hay–Davies [Hay & Davies, 1980], Perez [Perez et al., 1990], or isotropic) decompose POA into three physical components:
   $$G_{\text{POA}} = G_{b,\text{POA}} + G_{d,\text{POA}} + G_{r,\text{POA}}$$
   1. **Direct beam ($G_{b,\text{POA}} = G_{\text{DNI}} \cos(\text{AOI})$):** Sensitive to angle of incidence ($\text{AOI}$), and therefore highly sensitive to sensor tilt/azimuth misalignment.
   2. **Sky diffuse ($G_{d,\text{POA}}$):** Scattered light from the sky dome; decreases gently as tilt increases (reduced sky view factor), though circumsolar and horizon brightening remain anisotropic.
@@ -33,7 +33,7 @@ Crystalline silicon cells are semiconductor p–n junctions whose bandgap narrow
 
 **Why a plant performs worse on a hotter day:** On a hot summer afternoon in Arbuckle, CA ($T_{\text{amb}} = 40^\circ\text{C}$, $G_{\text{POA}} = 1000\text{ W/m}^2$, light wind), open-rack ground-mounted modules heat up to $T_c \approx 65\text{–}70^\circ\text{C}$ ($+40\text{–}45^\circ\text{C}$ above STC). At $-0.41\%/^\circ\text{C}$, that alone cuts DC output by **16–18%** relative to STC—even when every module and inverter is completely healthy. Without temperature correction, normal summer heat looks like a plant-wide fault.
 
-**Estimating $T_c$ without a module sensor:** Because System 2107 has no back-of-module temperature sensor, $T_c$ is estimated from $G_{\text{POA}}$, $T_{\text{amb}}$, and wind speed ($v_w$) using mounting-specific models (e.g., **Faiman** or **SAPM open-rack glass/polymer**). Mounting geometry matters because open-rack ground arrays convect heat from both front and rear surfaces, running $10\text{–}15^\circ\text{C}$ cooler than flush roof mounts under identical weather.
+**Estimating $T_c$ without a module sensor:** Because System 2107 has no back-of-module temperature sensor, $T_c$ is estimated from $G_{\text{POA}}$, $T_{\text{amb}}$, and wind speed ($v_w$) using mounting-specific empirical models—specifically the **Sandia Array Performance Model (SAPM)** `open_rack_glass_polymer` parameters ($a = -3.56$, $b = -0.075\text{ s/m}$, $\Delta T = 3^\circ\text{C}$; King et al., 2004) cross-checked against the **Faiman** model ($U_0 = 25.0\text{ W/(m}^2\text{K)}$, $U_1 = 6.84\text{ W/(m}^3\text{s}^{-1}\text{K)}$; Faiman, 2008). Mounting geometry matters because open-rack ground arrays convect heat from both front and rear surfaces, running $10\text{–}15^\circ\text{C}$ cooler than insulated/flush roof mounts under identical weather (King et al., 2004).
 
 ---
 
@@ -76,7 +76,22 @@ AC Collection & Revenue Meter
 > **Critical synchronization rule:** Every timestamp $k$ included in $E_{\text{AC}}$ must also have valid $G_{\text{POA},k}$ (and vice versa). Computing $E_{\text{AC}}$ and $H_{\text{POA}}$ over mismatched valid timestamps silently corrupts $PR$.
 
 ### Connection to IEC 61724-1 Class A Monitoring & Thesis Scope
-- **IEC 61724-1 Class A** (highest accuracy, used for utility/commercial acceptance and performance guarantees) specifies:
-  - **ISO 9060 Class A** spectrally flat pyranometer (such as the **EKO MS-80** used in the thesis: calibration uncertainty $< 0.7\%$ at $k=1.96$, tilt response $< \pm 0.2\%$, response time $< 0.5\text{ s}$).
-  - **POA sensor alignment tolerance:** **$\pm 0.5^\circ$** relative to the array plane (both tilt and azimuth).
-- Because $PR \propto 1 / H_{\text{POA}}$, any systematic calibration drift or mounting misalignment in the irradiance sensor directly scales $PR$—potentially masking real inverter/soiling losses or creating false alarms. We quantify this exact impact on System 2107's real operational data in **Phase B5.3**.
+- **IEC 61724-1:2021 Class A** (highest accuracy, used for utility/commercial acceptance and performance guarantees) specifies:
+  - **ISO 9060:2018 Class A** spectrally flat pyranometer (such as the **EKO MS-80** used in the thesis: calibration uncertainty $< 0.7\%$ at $k=1.96$, tilt response $< \pm 0.2\%$, response time $< 0.5\text{ s}$; EKO Instruments datasheet).
+  - **POA sensor mounting alignment tolerance (IEC 61724-1 Class A):** within **$\pm 1^\circ$ in tilt** and **$\pm 2^\circ$ in azimuth** relative to the PV array plane.
+  - **Thesis alignment mechanism target ($\pm 0.5^\circ$):** Twice as strict as IEC 61724-1 Class A's $\pm 1^\circ$ tilt limit (matching precision leveling / digital inclinometer specifications). In **Phase B5.3**, we simulate **both** the thesis $\pm 0.5^\circ$ tolerance, the IEC 61724-1 Class A limits ($\pm 1^\circ$ tilt / $\pm 2^\circ$ azimuth), and larger field misalignments (including the $\sim 9^\circ$ azimuth offset empirically observed on System 2107's own POA sensor!).
+- Because $PR \propto 1 / H_{\text{POA}}$, any systematic calibration drift or mounting misalignment in the irradiance sensor directly scales $PR$—potentially masking real inverter/soiling losses or creating false alarms.
+
+---
+
+## 5. References
+
+1. **IEC 61724-1:2021** — *Photovoltaic system performance – Part 1: Monitoring* (Edition 2.0, International Electrotechnical Commission, 2021; superseding IEC 61724-1:2017).
+2. **ISO 9060:2018** — *Solar energy – Specification and classification of instruments for measuring hemispherical solar and direct solar radiation*.
+3. **King, D. L., Boyson, W. E., & Kratochvil, J. A. (2004).** *Photovoltaic Array Performance Model.* Sandia National Laboratories Report `SAND2004-3535`.
+4. **Faiman, D. (2008).** Assessing the outdoor operating temperature of photovoltaic modules. *Progress in Photovoltaics: Research and Applications*, 16(4), 307–315. `https://doi.org/10.1002/pip.813`
+5. **Hay, J. E., & Davies, J. A. (1980).** Calculation of the solar radiation incident on an inclined surface. *Proceedings of the First Canadian Solar Radiation Data Workshop*, pp. 59–72.
+6. **Ineichen, P., & Perez, R. (2002).** A new airmass independent formulation for the Linke turbidity coefficient. *Solar Energy*, 73(3), 151–157. `https://doi.org/10.1016/S0038-092X(02)00045-2`
+7. **Holmgren, W. F., Hansen, C. W., & Mikofski, M. A. (2018).** pvlib python: a python package for modeling solar energy systems. *Journal of Open Source Software*, 3(29), 884. `https://doi.org/10.21105/joss.00884`
+8. **EKO Instruments.** *MS-80 / MS-80S ISO 9060:2018 Class A Spectrally Flat Fast-Response Pyranometer — Technical Specifications Datasheet.*
+
