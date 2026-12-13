@@ -30,16 +30,16 @@ Implemented in [detector.py](file:///C:/Users/Pedro/Documents/pv-plant-performan
    - **`partial_derating`:** Event-median deviates outside the pure current-only string-loss signature (e.g., depressed `V_dc`).
 3. **Plant-Wide Underperformance (`plant_wide_underperformance`):** Daily midday (`11:00–15:00`, `POA ≥ 200 W/m²`, `elev > 15°`) healthy fleet median falls **`< -12%`** below `pvlib` expected power (outside Phase B3.3's midday `P05 = -8.7%`) for **`≥ 3` consecutive valid days**.
 
-### Summary of Real-Plant Detected Events (`2018-01-01` to `2023-11-07`)
-Full catalog in [b4_2_detected_events.csv](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/tables/b4_2_detected_events.csv) and timeline in [b4_2_detected_faults_timeline.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b4_2_detected_faults_timeline.png).
+### Summary of Real-Plant Detected Events (`2018-01-01` to `2023-11-07`, Zero Overlapping Spans per Inverter)
+Full catalog in [b4_2_detected_events.csv](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/tables/b4_2_detected_events.csv) and timeline in [b4_2_detected_faults_timeline.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b4_2_detected_faults_timeline.png). Breaking event bridging across mutually exclusive states guarantees **`0` overlapping event windows** on any inverter.
 
-| Fault Class | Events | Active Fault Hours | Share of Inverter Fault Hours | Typical Physical Signature |
-|---|---:|---:|---:|---|
-| **`string_loss`** | `466` | **`30,762.0 h`** | **`63.0%`** | Silent multi-week/month `-17%` or `-34%` drops (`I_dc/peer ≈ 0.83` or `0.66`, `V_dc/peer ≈ 1.00`) |
-| **`inverter_off`** | `966` | **`16,305.2 h`** | **`33.4%`** | Complete shutdowns (`-100%`) ranging from 1-hour trips to 43-day outages |
-| **`partial_derating`** | `326` | `1,776.5 h` | `3.6%` | Voltage-abnormal or mixed derating (e.g., `inv_06`/`inv_07` in June 2018 at `V_dc/peer = 0.33`, `-60%`) |
-| **`plant_wide_underperformance`** | `6` | `254.2 h` (midday) | — | Multi-day fleet-wide drops vs. `pvlib`, led by **July 26 – Oct 1, 2018** (`-13%` to `-17%`, matching the 2018 Mendocino Complex Fire smoke/ash window!) |
-| **Total** | **`1,764`** | **`49,097.9 h`** | `100%` | Severity split: `670` Critical, `478` High, `616` Moderate |
+| Fault Class | Events | Typical Physical Signature |
+|---|---:|---|
+| **`inverter_off`** | `1,449` | Complete shutdowns (`-100%`) ranging from 1-hour trips to 43-day outages (excludes both full & partial SCADA comms dropouts) |
+| **`string_loss`** | `578` | Silent multi-week/month `-17%` or `-34%` drops (`I_dc/peer ≈ 0.83` or `0.66`, `V_dc/peer ≈ 1.00`) |
+| **`partial_derating`** | `934` | Voltage-abnormal or mixed derating (e.g., `inv_06`/`inv_07` in June 2018 at `V_dc/peer = 0.33`, `-60%`) |
+| **`plant_wide_underperformance`** | `6` | Distinguishes site-wide outages (`2018-04-07..12`, min online `0/24`) from fleet-wide soiling/haze (`2018-07-26..10-01`, min online `18–21/24`, matching the 2018 Mendocino Complex Fire!) |
+| **Total** | **`2,967`** | `0` overlapping event spans on the same inverter |
 
 ### Manual Review of Representative Real Events
 - **`EVT-0247` (`inv_24`, `inverter_off`, `2018-05-28` to `2018-07-10`, 43 days / `463.5` active h):** Complete shutdown (`-100%`) during peak summer irradiance.
@@ -74,20 +74,22 @@ Implemented in [ml_comparison.py](file:///C:/Users/Pedro/Documents/pv-plant-perf
 
 Full comparison in [b4_4_rule_vs_ml_comparison.csv](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/tables/b4_4_rule_vs_ml_comparison.csv) and [b4_4_rule_vs_ml_comparison.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b4_4_rule_vs_ml_comparison.png).
 
-| Criterion (Identical 2021/2023 Simulated Benchmark) | Rule-Based Detector (`src/detector.py`) | Isolation Forest ML (`2020`-trained) |
-|---|---|---|
-| **Target Fault Hit Rate (`n = 200` cases)** | **`100.0%`** (`200/200`) | `90.0%` (`180/200`; missed 1-h trips due to `1.5 h` persistence; `100%` on `≥ 2 h` faults) |
-| **Healthy Control False Alarm Rate (`n = 64` windows)** | **`0.0%`** (`0/64`) | **`0.0%`** (`0/64`) |
-| **Target Fault F1 Score** | **`1.000`** | `0.947` |
-| **Median Detection Delay (Target Faults)** | `60 min` (off) / `120 min` (partial) | `90 min` (uniform `6 × 15 min` persistence) |
-| **Minimum Detectable Fault Size (1-day MDFS)** | `~13–14%` (`0%` at `8–10%`, `25%` at `12%`, `100%` at `15%`) | **`~8%`** (**`100%` at `8%`, `10%`, `12%`, `15%`**, `5%` at `5%`) |
-| **Fault-Type Classification (`off` / `string` / `derate`)** | **Built-in (`100%` simulated accuracy)** | **None** (binary anomaly flag only) |
-| **Operator Explainability & Maintenance** | **Very high** — every alarm states exact `ΔP`, `I_dc/peer`, `V_dc/peer`, and estimated missing strings; zero retraining | **Low–Moderate** — opaque anomaly score; requires periodic retraining as array degrades or hardware changes |
+| Criterion (Identical 2021/2023 Simulated Benchmark) | Rule-Based Detector | Isolation Forest (`p ≥ 6`, `1.5 h`) | Isolation Forest (`p ≥ 4`, `1.0 h`) |
+|---|---|---|---|
+| **Target Fault Hit Rate (`n = 200` cases)** | **`100.0%`** (`200/200`) | `90.0%` (`180/200`; missed 1-h trips) | **`100.0%`** (`200/200`) |
+| **Healthy Control False Alarm Rate (`n = 64` windows)** | **`0.0%`** (`0/64`) | **`0.0%`** (`0/64`) | **`0.0%`** (`0/64`) |
+| **Target Fault F1 Score** | **`1.000`** | `0.947` | **`1.000`** |
+| **Median Detection Delay (Target Faults)** | `60 min` (off) / `120 min` (partial) | `90 min` | `60 min` |
+| **Minimum Detectable Fault Size (1-day MDFS)** | `~13–14%` (`25%` at `12%`, `100%` at `15%`) | **`~8%`** (`100%` at `8–15%`) | **`~8%`** (`100%` at `8–15%`) |
+| **Fault-Type Classification (`off` / `string` / `derate`)** | **Built-in (`100%` simulated accuracy)** | **None** (binary anomaly flag only) | **None** (binary anomaly flag only) |
+| **Operator Explainability & Maintenance** | **Very high** — states exact `ΔP`, `I_dc/peer`, `V_dc/peer`, est. strings lost; zero retraining | **Low–Moderate** — opaque score; requires periodic healthy retraining | **Low–Moderate** — opaque score; requires periodic healthy retraining |
+
+*(Note: 1 of 20 1-day injected cases had a single real transient interval on `inv_11` `2023-03-05` immediately adjacent to the injected end timestamp flagged by both methods; untouched control FPR is strictly `0.0%` across all 64 3-day windows.)*
 
 ### Practical Plant Recommendation
 **Use the Rule-Based Detector as the primary O&M alarm engine, optionally paired with Isolation Forest as a low-priority early-warning watcher:**
-1. For daily O&M dispatch on System 2107, the **rule-based detector is sufficient and strictly preferable**: it achieves `100%` simulated recall and `0%` control FPR on every physically actionable inverter fault (`inverter_off`, `≥1/6` string loss, voltage derating), tells the technician *what* failed (`~1/6` vs `~2/6` strings vs tripped inverter vs voltage collapse), and requires no model retraining.
-2. **Where ML genuinely adds value:** Because Isolation Forest evaluates `P_ac`, `I_dc`, `V_dc`, and 2-hour rolling trends jointly, it lowers MDFS from **`~13–14%` down to `~8%`** with `0%` control FPR—making it genuinely useful as a secondary weekly *subtle-degradation/soiling* alert for partial faults smaller than one full string (`-8%` to `-12%`).
+1. Even when Isolation Forest is given equal 1-hour persistence (`p ≥ 4`) and matches rules at `100%` simulated recall / `0%` control FPR (`F1 = 1.000`), the **rule-based detector remains strictly preferable for primary O&M dispatch**: it classifies *what* failed (`inverter_off` vs `~1/6` or `~2/6` `string_loss` vs voltage-abnormal `partial_derating`), tells the technician exactly what tool to carry, and requires zero retraining as modules age.
+2. **Where ML genuinely adds value:** Because Isolation Forest evaluates `P_ac`, `I_dc`, `V_dc`, and 2-hour rolling trends jointly, it lowers MDFS from **`~13–14%` down to `~8%`** with `0%` control FPR—making it genuinely useful as a secondary weekly *subtle-degradation/soiling* alert for partial losses smaller than one full string (`-8%` to `-12%`).
 
 ---
 

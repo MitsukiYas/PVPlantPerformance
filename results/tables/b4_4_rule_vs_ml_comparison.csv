@@ -5,10 +5,10 @@ off_2h,inverter_off,100.0,2h,20,100.0,100.0,0.0,0.0,60.0,90.0
 healthy_control,none,0.0,3d_clean,64,0.0,0.0,0.0,0.0,,
 derate_20pct_1d,partial_derating,20.0,1d,20,100.0,100.0,5.0,5.0,120.0,90.0
 derate_35pct_1d,partial_derating,35.0,1d,20,100.0,100.0,5.0,5.0,120.0,90.0
-mdfs_05pct_1d,small_loss_sweep,5.0,1d,20,0.0,5.0,0.0,0.0,,210.0
-mdfs_08pct_1d,small_loss_sweep,8.0,1d,20,0.0,100.0,0.0,5.0,,127.5
-mdfs_10pct_1d,small_loss_sweep,10.0,1d,20,0.0,100.0,0.0,5.0,,97.5
-mdfs_12pct_1d,small_loss_sweep,12.0,1d,20,25.0,100.0,0.0,5.0,135.0,105.0
+mdfs_05pct_1d,small_loss_sweep,5.0,1d,20,0.0,0.0,0.0,0.0,,
+mdfs_08pct_1d,small_loss_sweep,8.0,1d,20,0.0,100.0,0.0,5.0,,97.5
+mdfs_10pct_1d,small_loss_sweep,10.0,1d,20,0.0,100.0,0.0,5.0,,90.0
+mdfs_12pct_1d,small_loss_sweep,12.0,1d,20,30.0,100.0,0.0,5.0,135.0,90.0
 mdfs_15pct_1d,small_loss_sweep,15.0,1d,20,100.0,100.0,5.0,5.0,120.0,90.0
 string_1of6_1d,string_loss,16.7,1d,20,100.0,100.0,5.0,5.0,120.0,90.0
 string_1of6_2h,string_loss,16.7,2h,20,100.0,100.0,0.0,0.0,120.0,90.0

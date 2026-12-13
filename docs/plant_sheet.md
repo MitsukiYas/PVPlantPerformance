@@ -126,7 +126,7 @@ All 24 module entries in `2107_system_metadata.json` have **`"inverter_id": "Non
 > - **All 24 inverters have uniform capacity (`120 modules = 37.2 kW DC` each; `20 modules/string × 6 parallel strings`)**, totaling `2,880 modules = 892.8 kW DC` (`DC/AC = 1.35` nominal / `1.24` at the observed `30.0 kW` AC clipping ceiling).
 > - Healthy inverters operate near `V_dc ≈ 680 V` and `I_dc ≈ 32.2 A` on clear mornings, while faulted units drop in exact `1/6` current steps (`26.8 A`, `21.4 A`) at unchanged `V_dc`. The `160/200/80` counts in `mod_fss_20..24` represent physical array blocks, not inverter allocations.
 > - **Missing CSV channel:** `inv_05_dc_voltage_v` is absent from `2107_electrical_data_v1.csv` (119 inverter channels present instead of 120).
-> - **Revenue meter is net-of-farm-load:** `meter_ac_power_kw` subtracts a `50–130 kW` behind-the-meter agricultural irrigation load during May–July (`28–38%` of daytime intervals). Gross PV analysis uses `inv_sum_clean_ac_power_kw` (excluding `2,752` SCADA electrical dropout intervals).
+> - **Revenue meter is net-of-farm-load:** `meter_ac_power_kw` subtracts a `50–130 kW` behind-the-meter agricultural irrigation load during May–July (`28–38%` of daytime intervals). Gross PV analysis uses `inv_sum_clean_ac_power_kw` (excluding `4,042` full + partial SCADA electrical dropout intervals).
 
 ---
 

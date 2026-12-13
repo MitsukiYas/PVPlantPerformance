@@ -170,6 +170,8 @@ def compare_rule_vs_ml(df: pd.DataFrame) -> dict:
             underperf = X_sc[active_ml, 0] < -0.04
             raw_ml_anom[active_ml] = preds & underperf
         ml_pred = apply_persistence_filter(raw_ml_anom, active_ml, ML_PERSIST_INTERVALS)
+        # Also evaluate ML at persistence=4 (1.0 h) to test fairness on 1-hour inverter trips
+        ml_pred_p4 = apply_persistence_filter(raw_ml_anom, active_ml, 4)
 
         def eval_pred(pred_mask: np.ndarray, persist_default: int) -> tuple[bool, bool, float]:
             if not sc["is_fault_case"]:
@@ -188,6 +190,7 @@ def compare_rule_vs_ml(df: pd.DataFrame) -> dict:
         r_persist = 4 if sc["fault_type"] == "inverter_off" else 8
         r_det, r_fa, r_del = eval_pred(rule_pred, r_persist)
         m_det, m_fa, m_del = eval_pred(ml_pred, ML_PERSIST_INTERVALS)
+        m4_det, m4_fa, m4_del = eval_pred(ml_pred_p4, 4)
 
         rows.append(
             {
@@ -203,6 +206,9 @@ def compare_rule_vs_ml(df: pd.DataFrame) -> dict:
                 "ml_det": m_det,
                 "ml_fa": m_fa,
                 "ml_delay_min": m_del,
+                "ml_p4_det": m4_det,
+                "ml_p4_fa": m4_fa,
+                "ml_p4_delay_min": m4_del,
             }
         )
 
@@ -238,21 +244,29 @@ def compare_rule_vs_ml(df: pd.DataFrame) -> dict:
     m_fn = int((~tgt["ml_det"]).sum())
     m_fp = int(ctrl["ml_fa"].sum())
 
+    m4_tp = int(tgt["ml_p4_det"].sum())
+    m4_fn = int((~tgt["ml_p4_det"]).sum())
+    m4_fp = int(ctrl["ml_p4_fa"].sum())
+
     summary = {
         "train_period": "2020 healthy verified intervals only (zero overlap with 2021/2023 test windows)",
         "n_train_intervals_2020": n_train,
-        "ml_algorithm": "IsolationForest (n_estimators=200, max_samples=512, contamination=0.01, persistence>=6)",
+        "ml_algorithm": "IsolationForest (n_estimators=200, max_samples=512, contamination=0.01)",
         "target_fault_comparison": {
             "n_target_cases": int(len(tgt)),
             "n_healthy_controls": int(len(ctrl)),
             "rule_hit_rate_pct": round(100.0 * r_tp / len(tgt), 1),
-            "ml_hit_rate_pct": round(100.0 * m_tp / len(tgt), 1),
+            "ml_p6_hit_rate_pct": round(100.0 * m_tp / len(tgt), 1),
+            "ml_p4_hit_rate_pct": round(100.0 * m4_tp / len(tgt), 1),
             "rule_control_fpr_pct": round(100.0 * r_fp / len(ctrl), 2),
-            "ml_control_fpr_pct": round(100.0 * m_fp / len(ctrl), 2),
+            "ml_p6_control_fpr_pct": round(100.0 * m_fp / len(ctrl), 2),
+            "ml_p4_control_fpr_pct": round(100.0 * m4_fp / len(ctrl), 2),
             "rule_f1": compute_f1(r_tp, r_fp, r_fn),
-            "ml_f1": compute_f1(m_tp, m_fp, m_fn),
+            "ml_p6_f1": compute_f1(m_tp, m_fp, m_fn),
+            "ml_p4_f1": compute_f1(m4_tp, m4_fp, m4_fn),
             "rule_med_delay_min": round(float(tgt["rule_delay_min"].median()), 1),
-            "ml_med_delay_min": round(float(tgt["ml_delay_min"].median()), 1),
+            "ml_p6_med_delay_min": round(float(tgt["ml_delay_min"].median()), 1),
+            "ml_p4_med_delay_min": round(float(tgt["ml_p4_delay_min"].median()), 1),
         },
         "small_loss_sweep_comparison": (
             mdfs.groupby("severity_pct")
@@ -292,7 +306,7 @@ def plot_b4_4_comparison(comp: pd.DataFrame, summary: dict) -> Path:
     tc = summary["target_fault_comparison"]
     ax1.set_title(
         f"Target Fault Recall: Rule ({tc['rule_hit_rate_pct']:.1f}%, FPR {tc['rule_control_fpr_pct']:.1f}%) "
-        f"vs. ML ({tc['ml_hit_rate_pct']:.1f}%, FPR {tc['ml_control_fpr_pct']:.1f}%)"
+        f"vs. ML p>=6 ({tc['ml_p6_hit_rate_pct']:.1f}%, FPR {tc['ml_p6_control_fpr_pct']:.1f}%)"
     )
     ax1.legend(loc="lower right", fontsize=8.5, frameon=True)
     ax1.grid(axis="y", alpha=0.3)

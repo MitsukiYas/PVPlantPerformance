@@ -218,8 +218,14 @@ def group_flags_to_events(
     i_ratio: np.ndarray,
     v_ratio: np.ndarray,
     bridge_hours: float = MAX_EVENT_BRIDGE_HOURS,
+    break_mask: np.ndarray | None = None,
 ) -> list[dict]:
-    """Group flagged timestamps into discrete O&M fault events bridging night/short gaps."""
+    """Group flagged timestamps into discrete O&M fault events bridging night/short gaps.
+
+    If `break_mask` is provided (e.g., inverter_off intervals while grouping partial
+    faults), bridging is broken across any `break_mask` occurrence so event spans
+    on the same inverter NEVER overlap!
+    """
     idx_pos = np.where(flag_mask)[0]
     if len(idx_pos) == 0:
         return []
@@ -231,7 +237,12 @@ def group_flags_to_events(
     events = []
     grp_start = 0
     for k in range(1, len(idx_pos) + 1):
-        is_end = (k == len(idx_pos)) or ((ts_utc[idx_pos[k]] - ts_utc[idx_pos[k - 1]]) > max_gap)
+        if k == len(idx_pos):
+            is_end = True
+        else:
+            gap_too_big = (ts_utc[idx_pos[k]] - ts_utc[idx_pos[k - 1]]) > max_gap
+            has_break = bool(break_mask[idx_pos[k - 1] : idx_pos[k] + 1].any()) if break_mask is not None else False
+            is_end = gap_too_big or has_break
         if is_end:
             seg = idx_pos[grp_start:k]
             st_i, en_i = seg[0], seg[-1]
@@ -308,9 +319,17 @@ def detect_plant_wide_events(df: pd.DataFrame, refs: pd.DataFrame) -> list[dict]
             "date": df.loc[mid, "timestamp_local"].dt.floor("D"),
             "peer_p": refs.loc[mid, "peer_p_kw"],
             "exp_p": df.loc[mid, "p_exp_inv_ac_kw"],
+            "n_online": refs.loc[mid, "n_inv_online"],
+            "meter_kw": df.loc[mid, "meter_ac_power_kw"],
         }
     )
-    daily = sub.groupby("date").agg(n=("peer_p", "size"), peer_sum=("peer_p", "sum"), exp_sum=("exp_p", "sum"))
+    daily = sub.groupby("date").agg(
+        n=("peer_p", "size"),
+        peer_sum=("peer_p", "sum"),
+        exp_sum=("exp_p", "sum"),
+        n_online_min=("n_online", "min"),
+        n_online_med=("n_online", "median"),
+    )
     daily = daily[daily["n"] >= 6]  # >= 1.5 h of valid midday sun
     daily["rel_dev"] = (daily["peer_sum"] - daily["exp_sum"]) / daily["exp_sum"]
     daily["is_bad"] = daily["rel_dev"] < PLANT_MODEL_DROP_THRESH
@@ -334,7 +353,13 @@ def detect_plant_wide_events(df: pd.DataFrame, refs: pd.DataFrame) -> list[dict]
                 wall_days = int((en - st).days + 1)
                 med_dev = float(d_full.iloc[seg]["rel_dev"].median() * 100.0)
                 min_dev = float(d_full.iloc[seg]["rel_dev"].min() * 100.0)
+                min_on = float(d_full.iloc[seg]["n_online_min"].min())
                 sev = classify_severity("plant_wide_underperformance", wall_days * 5.0, med_dev)
+                cause_note = (
+                    "site shutdown / multi-inverter outage"
+                    if min_on < 12
+                    else "soiling / smoke haze / site-wide derate"
+                )
                 events.append(
                     {
                         "inverter": "PLANT_FLEET",
@@ -353,7 +378,7 @@ def detect_plant_wide_events(df: pd.DataFrame, refs: pd.DataFrame) -> list[dict]
                         "midday_i_dc_ratio": None,
                         "midday_v_dc_ratio": None,
                         "severity": sev,
-                        "trigger_reason": f"Midday fleet median {med_dev:.1f}% vs pvlib model across {len(seg)} valid days (soiling/haze/curtailment)",
+                        "trigger_reason": f"Midday fleet median {med_dev:.1f}% vs pvlib model across {len(seg)} valid days ({cause_note}, min online={min_on:.0f}/24)",
                     }
                 )
             grp_start = k
@@ -394,12 +419,19 @@ def run_rule_detector(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
             peer_v=peer_v,
             n_inv_online=n_on,
         )
-        for ftype in ("inverter_off", "partial_under"):
-            all_events.extend(
-                group_flags_to_events(
-                    work, inv_id, ftype, res[ftype], res["rel_dev"], res["i_ratio"], res["v_ratio"]
-                )
+        # Break bridging across mutually exclusive fault states so event spans on one inverter NEVER overlap!
+        all_events.extend(
+            group_flags_to_events(
+                work, inv_id, "inverter_off", res["inverter_off"], res["rel_dev"], res["i_ratio"], res["v_ratio"],
+                break_mask=res["partial_under"],
             )
+        )
+        all_events.extend(
+            group_flags_to_events(
+                work, inv_id, "partial_under", res["partial_under"], res["rel_dev"], res["i_ratio"], res["v_ratio"],
+                break_mask=res["inverter_off"],
+            )
+        )
 
     all_events.extend(detect_plant_wide_events(work, refs))
 

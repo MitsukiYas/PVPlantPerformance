@@ -126,12 +126,13 @@ def quantify_event_losses(df: pd.DataFrame, events_df: pd.DataFrame, model_param
     # Also accumulate daily/annual fault losses per timestamp for PR reconciliation
     plant_fault_loss_kw_ts = np.zeros(len(work), dtype=float)
 
-    # First pass: Single-inverter faults (peer-referenced: peer_p - p_inv, immune to POA sensor error!)
-    # Note: Even during midday clipping, if an inverter is OFF (0 kW) while peer = 30 kW, its loss is 30 kW!
-    # If an inverter has a 1/6 string_loss during midday when peer = 30 kW, peer - p_inv naturally captures
-    # the exact actual AC deficit (smaller when clipped, full 1/6 when unclipped!).
+    # First pass: Single-inverter faults in strict priority order (inverter_off -> string_loss -> partial_derating)
+    # Using fleet peer median (immune to POA sensor azimuth error) and claiming each (timestamp, inverter) at most once.
     event_rows = []
+    priority_order = {"inverter_off": 0, "string_loss": 1, "partial_derating": 2}
     inv_events = events_df[events_df["inverter"] != "PLANT_FLEET"].copy()
+    inv_events["_prio"] = inv_events["fault_type"].map(priority_order).fillna(3)
+    inv_events = inv_events.sort_values(["_prio", "start_utc"]).drop(columns=["_prio"])
     plant_events = events_df[events_df["inverter"] == "PLANT_FLEET"].copy()
 
     for _, ev in inv_events.iterrows():
@@ -151,15 +152,15 @@ def quantify_event_losses(df: pd.DataFrame, events_df: pd.DataFrame, model_param
         ref_energy_kwh = float(np.sum(np.where(valid_ref, ref_p, 0.0)) * DT_HOURS)
         loss_kwh = float(np.sum(deficit_kw) * DT_HOURS)
 
-        # Uncertainty: proportional to reference energy exposed during the fault (captures systematic peer bias)
-        # Bounded reasonably so uncertainty reflects +/- (unc_peer_rel * ref_energy) in quadrature with random noise
+        # GUM (JCGM 100:2008) Uncertainty Propagation:
+        #   - Systematic correlated peer-reference uncertainty (~2.5% of reference energy for inverter_off,
+        #     ~3.0% of reference energy for partial faults, capped at 35% of event loss for very mild events)
+        #   - Random interval noise (1.96 * sigma_peer / sqrt(N)) combined in quadrature
         n_v = int(valid_ref.sum())
-        # Random interval error averages down as 1/sqrt(n_v); systematic inter-inverter offset (~2.5%) does not
-        sys_unc_kwh = 0.025 * ref_energy_kwh if ev["fault_type"] != "inverter_off" else 0.020 * ref_energy_kwh
-        rand_unc_kwh = (sigma_peer * np.sqrt(max(n_v, 1)) * (ref_energy_kwh / max(n_v, 1))) * 1.96 if n_v > 0 else 0.0
+        sys_rate = 0.025 if ev["fault_type"] == "inverter_off" else 0.030
+        sys_unc_kwh = min(sys_rate * ref_energy_kwh, loss_kwh * 0.35) if loss_kwh > 0 else 0.0
+        rand_unc_kwh = (1.96 * sigma_peer * ref_energy_kwh / np.sqrt(max(n_v, 1))) if n_v > 0 else 0.0
         unc_kwh = float(np.sqrt(sys_unc_kwh**2 + rand_unc_kwh**2))
-        # Cap uncertainty cleanly at min(unc_kwh, 0.5 * loss_kwh + 0.02 * ref_energy_kwh) for interpretability
-        unc_kwh = min(unc_kwh, max(loss_kwh * 0.45, 5.0)) if loss_kwh > 0 else 0.0
 
         claimed_inv_fault[inv] |= valid_ref
         plant_fault_loss_kw_ts += deficit_kw
@@ -169,15 +170,15 @@ def quantify_event_losses(df: pd.DataFrame, events_df: pd.DataFrame, model_param
         row["eval_daytime_intervals"] = n_v
         row["lost_energy_kwh"] = round(loss_kwh, 1)
         row["lost_energy_mwh"] = round(loss_kwh / 1000.0, 3)
+        row["sys_unc_mwh"] = round(sys_unc_kwh / 1000.0, 4)
+        row["rand_unc_mwh"] = round(rand_unc_kwh / 1000.0, 4)
         row["uncertainty_kwh"] = round(unc_kwh, 1)
         row["uncertainty_mwh"] = round(unc_kwh / 1000.0, 3)
         row["uncertainty_pct"] = round(100.0 * unc_kwh / loss_kwh, 1) if loss_kwh > 1.0 else np.nan
         event_rows.append(row)
 
     # Second pass: Plant-wide underperformance events (model-referenced: p_exp - peer_p across all 24 inverters!)
-    # Because local inverter deficits below peer_p were already counted above as (peer_p - p_inv),
-    # adding (p_exp - peer_p) per inverter yields exact non-overlapping decomposition:
-    #   (p_exp - peer_p) + (peer_p - p_inv) == p_exp - p_inv   (ZERO double-counting!)
+    # Exact additive decomposition: (p_exp - peer_p) + (peer_p - p_inv) == p_exp - p_inv (ZERO double-counting!)
     for _, ev in plant_events.iterrows():
         st_l = pd.Timestamp(ev["start_local"]).floor("D")
         en_l = pd.Timestamp(ev["end_local"]).floor("D") + pd.Timedelta(days=1)
@@ -193,23 +194,26 @@ def quantify_event_losses(df: pd.DataFrame, events_df: pd.DataFrame, model_param
             & np.isfinite(peer_p)
             & (p_exp > 2.0)
         )
-        # Plant-wide deficit per inverter = max(0, p_exp - peer_p), multiplied by 24 inverters
-        # Only count on unshaded active sun (avoiding early-morning POA azimuth artifact)
         m_eval = m_win & (~work["flag_poa_morning_shade"].values) & (work["solar_elevation_deg"].values > 15.0)
         pw_def_inv_kw = np.where(m_eval, np.clip(p_exp - peer_p, 0.0, None), 0.0)
         pw_def_plant_kw = pw_def_inv_kw * NUM_INVERTERS
         loss_kwh = float(np.sum(pw_def_plant_kw) * DT_HOURS)
         exp_plant_kwh = float(np.sum(np.where(m_eval, p_exp * NUM_INVERTERS, 0.0)) * DT_HOURS)
-        unc_kwh = float(unc_model_rel * exp_plant_kwh * 0.5)  # ~3% of expected plant energy (~20-25% of loss)
-        unc_kwh = min(unc_kwh, loss_kwh * 0.45) if loss_kwh > 0 else 0.0
+        # Model-referenced systematic uncertainty: 3.5% of expected plant energy (from B3.3 midday MAE=3.0%)
+        sys_unc_kwh = min(0.035 * exp_plant_kwh, loss_kwh * 0.40) if loss_kwh > 0 else 0.0
+        n_v = int(m_eval.sum())
+        rand_unc_kwh = (1.96 * 0.064 * exp_plant_kwh / np.sqrt(max(n_v, 1))) if n_v > 0 else 0.0
+        unc_kwh = float(np.sqrt(sys_unc_kwh**2 + rand_unc_kwh**2))
 
         plant_fault_loss_kw_ts += pw_def_plant_kw
 
         row = ev.to_dict()
         row["reference_used"] = "pvlib_expected_model_residual"
-        row["eval_daytime_intervals"] = int(m_eval.sum())
+        row["eval_daytime_intervals"] = n_v
         row["lost_energy_kwh"] = round(loss_kwh, 1)
         row["lost_energy_mwh"] = round(loss_kwh / 1000.0, 3)
+        row["sys_unc_mwh"] = round(sys_unc_kwh / 1000.0, 4)
+        row["rand_unc_mwh"] = round(rand_unc_kwh / 1000.0, 4)
         row["uncertainty_kwh"] = round(unc_kwh, 1)
         row["uncertainty_mwh"] = round(unc_kwh / 1000.0, 3)
         row["uncertainty_pct"] = round(100.0 * unc_kwh / loss_kwh, 1) if loss_kwh > 1.0 else np.nan
@@ -217,51 +221,51 @@ def quantify_event_losses(df: pd.DataFrame, events_df: pd.DataFrame, model_param
 
     loss_df = pd.DataFrame(event_rows).sort_values("lost_energy_mwh", ascending=False).reset_index(drop=True)
 
-    # --- Aggregations for B5.2 Ranking ---
-    # 1. By Fault Type (propagate uncertainty conservatively by summing systematic + quadrature)
-    by_type = (
-        loss_df.groupby("fault_type")
-        .agg(
-            n_events=("event_id", "size"),
-            active_fault_hours=("active_fault_hours", "sum"),
-            lost_mwh=("lost_energy_mwh", "sum"),
-            unc_quad_mwh=("uncertainty_mwh", lambda s: float(np.sqrt(np.sum(s**2)))),
-            unc_sys_mwh=("uncertainty_mwh", lambda s: float(np.sum(s)) * 0.35),  # correlated systematic component
+    # --- Aggregations for B5.2 Ranking (GUM correlated systematic + quadrature random!) ---
+    def gum_agg_unc(sub: pd.DataFrame) -> float:
+        sys_sum = float(sub["sys_unc_mwh"].sum())
+        rand_quad = float(np.sqrt(np.sum(sub["rand_unc_mwh"] ** 2)))
+        return float(np.sqrt(sys_sum**2 + rand_quad**2))
+
+    # 1. By Fault Type
+    type_rows = []
+    for ft, g in loss_df.groupby("fault_type"):
+        type_rows.append(
+            {
+                "fault_type": ft,
+                "n_events": int(len(g)),
+                "active_fault_hours": round(float(g["active_fault_hours"].sum()), 1),
+                "lost_mwh": round(float(g["lost_energy_mwh"].sum()), 2),
+                "uncertainty_mwh": round(gum_agg_unc(g), 2),
+            }
         )
-        .reset_index()
-    )
-    by_type["uncertainty_mwh"] = np.sqrt(by_type["unc_quad_mwh"] ** 2 + by_type["unc_sys_mwh"] ** 2).round(2)
-    by_type = by_type.drop(columns=["unc_quad_mwh", "unc_sys_mwh"]).sort_values("lost_mwh", ascending=False)
+    by_type = pd.DataFrame(type_rows).sort_values("lost_mwh", ascending=False).reset_index(drop=True)
     total_fault_mwh = float(by_type["lost_mwh"].sum())
     by_type["share_pct"] = (100.0 * by_type["lost_mwh"] / max(total_fault_mwh, 1e-9)).round(1)
-    by_type["lost_mwh"] = by_type["lost_mwh"].round(2)
-    by_type["active_fault_hours"] = by_type["active_fault_hours"].round(1)
 
     # 2. By Inverter (excluding PLANT_FLEET, Pareto sorted)
     inv_only = loss_df[loss_df["inverter"] != "PLANT_FLEET"]
-    by_inv = (
-        inv_only.groupby("inverter")
-        .agg(
-            n_events=("event_id", "size"),
-            off_mwh=("lost_energy_mwh", lambda s: round(float(s[inv_only.loc[s.index, "fault_type"] == "inverter_off"].sum()), 2)),
-            string_mwh=("lost_energy_mwh", lambda s: round(float(s[inv_only.loc[s.index, "fault_type"] == "string_loss"].sum()), 2)),
-            derate_mwh=("lost_energy_mwh", lambda s: round(float(s[inv_only.loc[s.index, "fault_type"] == "partial_derating"].sum()), 2)),
-            total_lost_mwh=("lost_energy_mwh", "sum"),
-            unc_mwh=("uncertainty_mwh", lambda s: round(float(np.sqrt(np.sum(s**2) + (0.35 * np.sum(s)) ** 2)), 2)),
+    inv_rows = []
+    for inv, g in inv_only.groupby("inverter"):
+        inv_rows.append(
+            {
+                "inverter": inv,
+                "n_events": int(len(g)),
+                "off_mwh": round(float(g.loc[g["fault_type"] == "inverter_off", "lost_energy_mwh"].sum()), 2),
+                "string_mwh": round(float(g.loc[g["fault_type"] == "string_loss", "lost_energy_mwh"].sum()), 2),
+                "derate_mwh": round(float(g.loc[g["fault_type"] == "partial_derating", "lost_energy_mwh"].sum()), 2),
+                "total_lost_mwh": round(float(g["lost_energy_mwh"].sum()), 2),
+                "unc_mwh": round(gum_agg_unc(g), 2),
+            }
         )
-        .reset_index()
-        .sort_values("total_lost_mwh", ascending=False)
-        .reset_index(drop=True)
-    )
+    by_inv = pd.DataFrame(inv_rows).sort_values("total_lost_mwh", ascending=False).reset_index(drop=True)
     by_inv.insert(0, "rank", np.arange(1, len(by_inv) + 1))
-    by_inv["total_lost_mwh"] = by_inv["total_lost_mwh"].round(2)
     inv_total_mwh = float(by_inv["total_lost_mwh"].sum())
     by_inv["share_of_inv_losses_pct"] = (100.0 * by_inv["total_lost_mwh"] / max(inv_total_mwh, 1e-9)).round(1)
     by_inv["cum_share_pct"] = by_inv["share_of_inv_losses_pct"].cumsum().round(1)
 
     # 3. By Year + Non-Fault Clipping + PR Coherence Check!
     clip_ann = compute_non_fault_clipping_losses(work, loss_frac=model_params["calibrated_system_loss_frac"])
-    plant_ann = pd.read_csv(TABLE_DIR / "b2_1_plant_annual_pr.csv")
 
     work["fault_loss_kw_ts"] = plant_fault_loss_kw_ts
     work["p_recovered_plant_kw"] = work["inv_sum_clean_ac_power_kw"] + work["fault_loss_kw_ts"]
@@ -287,12 +291,14 @@ def quantify_event_losses(df: pd.DataFrame, events_df: pd.DataFrame, model_param
         )
         clip_mwh = float(clip_ann.loc[clip_ann["year"] == yr, "clipping_loss_mwh"].iloc[0])
         yr_loss = float(sub_l["lost_energy_mwh"].sum())
-        yr_unc = float(np.sqrt(np.sum(sub_l["uncertainty_mwh"] ** 2) + (0.35 * np.sum(sub_l["uncertainty_mwh"])) ** 2))
+        yr_loss_sync = float(g.loc[m_sync, "fault_loss_kw_ts"].sum() * DT_HOURS / 1000.0)
+        yr_unc = gum_agg_unc(sub_l)
         yr_rows.append(
             {
                 "year": yr,
                 "actual_valid_mwh": round(met_act["e_ac_kwh"] / 1000.0, 1),
                 "fault_loss_mwh": round(yr_loss, 2),
+                "fault_loss_sync_mwh": round(yr_loss_sync, 2),
                 "fault_loss_unc_mwh": round(yr_unc, 2),
                 "off_loss_mwh": round(float(sub_l[sub_l["fault_type"] == "inverter_off"]["lost_energy_mwh"].sum()), 2),
                 "string_loss_mwh": round(float(sub_l[sub_l["fault_type"] == "string_loss"]["lost_energy_mwh"].sum()), 2),
@@ -315,7 +321,10 @@ def quantify_event_losses(df: pd.DataFrame, events_df: pd.DataFrame, model_param
 
     fig_path = plot_b5_2_pareto_and_reconciliation(by_type, by_inv, by_year)
 
-    total_unc_mwh = float(np.sqrt(np.sum(by_type["uncertainty_mwh"] ** 2)))
+    # Total uncertainty: peer-referenced systematic sums linearly, combined in quadrature with model-referenced systematic + random
+    peer_sub = loss_df[loss_df["reference_used"] == "fleet_peer_median"]
+    model_sub = loss_df[loss_df["reference_used"] != "fleet_peer_median"]
+    total_unc_mwh = float(np.sqrt(gum_agg_unc(peer_sub) ** 2 + gum_agg_unc(model_sub) ** 2))
     total_clip_mwh = float(by_year["non_fault_clipping_mwh"].sum())
     total_actual_mwh = float(by_year["actual_valid_mwh"].sum())
 

@@ -216,13 +216,26 @@ def apply_quality_flags(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
         (inv_sum_clean_kw > 50.0) & (meter_clean > 50.0)
     )
 
-    # Distinguish SCADA electrical dropout (all inverters <= 1 kW while meter exports > 5 kW)
-    # Using > 5 kW captures morning/evening dropout shoulders that > 50 kW previously missed.
-    flag_elec_scada_dropout = (
+    # Distinguish SCADA electrical dropouts from real outages:
+    #  - Full SCADA dropout: all 24 inverters <= 1 kW while net revenue meter exports > 5 kW
+    #  - Partial SCADA dropout: >= 2 inverters report 0 kW during sunny daytime while the net
+    #    revenue meter exceeds the sum of all 24 inverters by > 60 kW (physically impossible
+    #    on a net-export meter unless zero-reporting inverters dropped SCADA comms!)
+    flag_full_scada_dropout = (
         is_daytime
         & (inv_sum_clean_kw <= 1.0)
         & (meter_clean > 5.0)
     ).fillna(False)
+
+    flag_partial_scada_dropout = (
+        is_daytime
+        & flag_meter_valid
+        & (~flag_full_scada_dropout)
+        & (inv_zero_day_count >= 2)
+        & (meter_clean > inv_sum_clean_kw + 60.0)
+    ).fillna(False)
+
+    flag_elec_scada_dropout = flag_full_scada_dropout | flag_partial_scada_dropout
 
     flag_plant_real_outage = (
         (out["solar_elevation_deg"] > 10.0)
@@ -278,6 +291,8 @@ def apply_quality_flags(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
             "inv_sum_clean_ac_power_kw": inv_sum_clean_kw,
             "meter_minus_inv_kw": meter_minus_inv_kw,
             "meter_to_inv_ratio": meter_to_inv_ratio,
+            "flag_full_scada_dropout": flag_full_scada_dropout,
+            "flag_partial_scada_dropout": flag_partial_scada_dropout,
             "flag_elec_scada_dropout": flag_elec_scada_dropout,
             "flag_plant_real_outage": flag_plant_real_outage,
             "flag_meter_inv_mismatch": flag_meter_inv_mismatch,
@@ -326,6 +341,8 @@ def apply_quality_flags(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
             "meter_stale": int(out["flag_meter_stale"].sum()),
             "intervals_any_inv_clipped": int((out["n_inv_clipped"] > 0).sum()),
             "intervals_all_24_inv_clipped": int((out["n_inv_clipped"] == NUM_INVERTERS).sum()),
+            "elec_scada_dropout_full": int(out["flag_full_scada_dropout"].sum()),
+            "elec_scada_dropout_partial": int(out["flag_partial_scada_dropout"].sum()),
             "elec_scada_dropout_while_meter_active": int(out["flag_elec_scada_dropout"].sum()),
             "plant_real_outage_both_zero": int(out["flag_plant_real_outage"].sum()),
             "meter_inv_mismatch": int(out["flag_meter_inv_mismatch"].sum()),

@@ -1,24 +1,28 @@
 {
   "train_period": "2020 healthy verified intervals only (zero overlap with 2021/2023 test windows)",
-  "n_train_intervals_2020": 59368,
-  "ml_algorithm": "IsolationForest (n_estimators=200, max_samples=512, contamination=0.01, persistence>=6)",
+  "n_train_intervals_2020": 59243,
+  "ml_algorithm": "IsolationForest (n_estimators=200, max_samples=512, contamination=0.01)",
   "target_fault_comparison": {
     "n_target_cases": 200,
     "n_healthy_controls": 64,
     "rule_hit_rate_pct": 100.0,
-    "ml_hit_rate_pct": 90.0,
+    "ml_p6_hit_rate_pct": 90.0,
+    "ml_p4_hit_rate_pct": 100.0,
     "rule_control_fpr_pct": 0.0,
-    "ml_control_fpr_pct": 0.0,
+    "ml_p6_control_fpr_pct": 0.0,
+    "ml_p4_control_fpr_pct": 0.0,
     "rule_f1": 1.0,
-    "ml_f1": 0.9474,
+    "ml_p6_f1": 0.9474,
+    "ml_p4_f1": 1.0,
     "rule_med_delay_min": 120.0,
-    "ml_med_delay_min": 90.0
+    "ml_p6_med_delay_min": 90.0,
+    "ml_p4_med_delay_min": 60.0
   },
   "small_loss_sweep_comparison": [
     {
       "severity_pct": 5.0,
       "rule_hit_pct": 0.0,
-      "ml_hit_pct": 5.0
+      "ml_hit_pct": 0.0
     },
     {
       "severity_pct": 8.0,
@@ -32,7 +36,7 @@
     },
     {
       "severity_pct": 12.0,
-      "rule_hit_pct": 25.0,
+      "rule_hit_pct": 30.0,
       "ml_hit_pct": 100.0
     },
     {

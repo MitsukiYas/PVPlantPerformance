@@ -1,5 +1,5 @@
 fault_type,n_events,active_fault_hours,lost_mwh,uncertainty_mwh,share_pct
-inverter_off,966,16305.2,310.81,2.41,51.7
-string_loss,466,30762.0,177.85,7.67,29.6
-partial_derating,326,1776.5,58.57,0.76,9.7
-plant_wide_underperformance,6,254.2,54.18,4.23,9.0
+inverter_off,1449,15147.0,314.98,8.26,57.6
+string_loss,578,30502.8,155.13,24.39,28.4
+plant_wide_underperformance,6,229.2,39.33,7.72,7.2
+partial_derating,934,1798.0,37.56,1.88,6.9

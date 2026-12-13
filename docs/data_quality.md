@@ -64,7 +64,7 @@ Raw/SI measurements are **never deleted or overwritten**; instead, explicit bool
 | `flag_meter_missing / range / stale` | `NaN`, outside `[-5, 750] kW`, or `≥ 6` identical non-clipped | `320 / 1 / 27` | Catches the single `1,783.68 kW` spike (`2018-02-18 12:30`) |
 | `flag_inv_XX_ac_range` / `dc_range` | `P_ac ∉ [-0.5, 31] kW` (AC); `V_dc ∉ [0, 1000] V` or `I_dc ∉ [0, 70] A` (DC) | 2 AC + 2 DC rows | Separated AC vs. DC range flags (`inv_04`: 1 AC spike; `inv_06`: 1 DC current spike; `inv_07`: 1 AC `105.34 kW` + 1 DC voltage spike); `flag_inv_XX_valid` gates on AC power validity |
 | `flag_inv_XX_clipped` | `P_ac ≥ 29.5 kW` (valid range) | `9,849` (≥1 inv) | Normal AC clipping at 30 kW ceiling (`399` intervals with all 24 clipped); excluded from stale-sensor checks and distinguished from faults |
-| `flag_elec_scada_dropout` | Daytime `inv_sum ≤ 1 kW` while `meter > 5 kW` | `2,752` (`688.0 h`) | **Inverter SCADA comms outage** (not real plant downtime—concentrated in Jun–Aug 2021 and Jun 2022; `> 5 kW` threshold catches sunrise/sunset dropout shoulders cleanly) |
+| `flag_elec_scada_dropout` | Full (`inv_sum ≤ 1 kW, meter > 5 kW`: `2,752`) OR Partial (`≥ 2` zero-day inverters AND `meter > inv_sum + 60 kW`: `1,290`) | **`4,042` (`1,010.5 h`)** | **Inverter SCADA comms outage** (impossible on a net-export meter for `meter` to exceed `inv_sum` unless inverters lost telemetry while exporting; isolates both full Jul 2021 / Jun 2022 dropouts and partial Feb–Mar 2018 / Mar 2019 / Jul 2023 dropouts) |
 | `flag_plant_real_outage` | Daytime `POA > 100`, `inv_sum ≤ 1 kW`, AND `meter ≤ 5 kW` | `141` (`35.25 h`) | Confirmed plant-wide shutdown/grid outage |
 
 *Note on partial 5-minute bins:* All `106,665` daytime 15-min electrical intervals contain `3/3` five-minute samples (`100%` complete). For irradiance, `411` daytime intervals (`0.39%`) contain `1/3` or `2/3` five-minute samples (`n_irr_5m ∈ {1, 2}`); these are retained and tracked via `n_irr_5m`.
@@ -80,7 +80,7 @@ Raw/SI measurements are **never deleted or overwritten**; instead, explicit bool
 | **Ambient Temperature** | `97.52%` | `97.91%` | Main gaps: Nov 2017, Oct 2020 (~60% valid), Nov 2023 |
 | **Wind Speed** | `97.58%` | `97.95%` | Same weather-station gaps as ambient temperature |
 | **Revenue Meter** | `99.84%` | `99.81%` | Nearly continuous across entire 6-year span |
-| **All 24 Inverters Valid** | `99.71%` | `99.77%` | High telemetry availability (note: `2,752` intervals of all-zero SCADA dropout are flagged separately via `flag_elec_scada_dropout`) |
+| **All 24 Inverters Valid** | `99.71%` | `99.77%` | High telemetry availability (note: `4,042` intervals of full + partial SCADA comms dropout are flagged separately via `flag_elec_scada_dropout`) |
 
 Full month-by-month breakdown is saved in [b1_3_monthly_data_quality.csv](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/tables/b1_3_monthly_data_quality.csv) and visualized in [b1_3_data_quality_summary.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b1_3_data_quality_summary.png).
 

@@ -69,3 +69,20 @@ def test_detector_ignores_clipping_and_scada_dropout():
     scada_all = np.ones(24, dtype=bool)
     res_sc = detect_inverter_interval_flags(np.zeros(24), np.zeros(24), np.zeros(24), valid, day, scada_all, peer_p, peer_i, peer_v, n_on)
     assert not res_sc["any_fault"].any()
+
+
+def test_detected_events_zero_overlaps_per_inverter():
+    """Verify real-plant detected event table has zero overlapping time spans on any single inverter."""
+    import pandas as pd
+
+    ev_path = PROJECT_ROOT / "results" / "tables" / "b4_2_detected_events.csv"
+    if not ev_path.exists():
+        return
+    ev = pd.read_csv(ev_path)
+    inv_ev = ev[ev["inverter"] != "PLANT_FLEET"].copy()
+    inv_ev["st"] = pd.to_datetime(inv_ev["start_utc"])
+    inv_ev["en"] = pd.to_datetime(inv_ev["end_utc"])
+    for inv, g in inv_ev.groupby("inverter"):
+        g = g.sort_values("st")
+        if len(g) > 1:
+            assert (g["st"].iloc[1:].values > g["en"].iloc[:-1].values).all(), f"Overlap detected on {inv}"

@@ -187,16 +187,24 @@ def run_sensor_error_study(df: pd.DataFrame, b5_summary: dict) -> dict:
     az = sub["solar_azimuth_deg"].values
     poa_meas = sub["poa_irradiance_wm2"].fillna(0.0).values
 
-    # Decompose measured 2020 POA into (GHI, DNI, DHI) — preserving direct & diffuse sky physics!
+    # Decompose measured 2020 POA into unbiased (GHI, DNI, DHI) sky components!
+    # CRITICAL AUDIT FIX: System 2107's field POA sensor is empirically oriented ~187.5 deg W
+    # (discovered in Phase B1/B3 audit). Inverting at its ACTUAL field azimuth (187.5 deg)
+    # removes the pre-existing morning/afternoon skew so simulated azimuth errors (+9.3 deg W)
+    # are NOT double-rotated!
     doy = midpoint.dayofyear.values
-    ghi, dni, dhi = decompose_poa_to_components(poa_meas, zen, az, dni_extra, doy)
-    # Verify exact closure at reference (25 deg, 180 deg)
-    poa_ref_check = simulate_sensor_poa(ghi, dni, dhi, zen, az, dni_extra, ARRAY_TILT, ARRAY_AZIMUTH, 0.0)
-    closure_rmse = float(np.sqrt(np.mean((poa_ref_check[m_valid.values] - poa_meas[m_valid.values]) ** 2)))
+    OBSERVED_FIELD_SENSOR_AZ = 187.5
+    ghi, dni, dhi = decompose_poa_to_components(
+        poa_meas, zen, az, dni_extra, doy, ref_tilt=ARRAY_TILT, ref_azimuth=OBSERVED_FIELD_SENSOR_AZ
+    )
+    # Verify exact closure at the field sensor's own plane (25 deg, 187.5 deg)
+    poa_field_check = simulate_sensor_poa(ghi, dni, dhi, zen, az, dni_extra, ARRAY_TILT, OBSERVED_FIELD_SENSOR_AZ, 0.0)
+    closure_rmse = float(np.sqrt(np.mean((poa_field_check[m_valid.values] - poa_meas[m_valid.values]) ** 2)))
     diffuse_share_annual = float(np.sum(dhi[m_valid.values]) / max(np.sum(ghi[m_valid.values]), 1.0))
 
-    # Use reference reconstructed POA as the exact zero-error baseline so tiny inversion residuals don't bias deltas
-    poa_base = pd.Series(poa_ref_check, index=sub.index)
+    # Reconstruct true ideal south-facing array POA (25 deg, 180 deg) as our zero-error baseline!
+    poa_ref_ideal = simulate_sensor_poa(ghi, dni, dhi, zen, az, dni_extra, ARRAY_TILT, ARRAY_AZIMUTH, 0.0)
+    poa_base = pd.Series(poa_ref_ideal, index=sub.index)
     t_cell = sub["t_cell_sapm_c"]
     p_plant = sub["inv_sum_clean_ac_power_kw"]
     t_cell_avg = 41.97
@@ -272,6 +280,12 @@ def run_sensor_error_study(df: pd.DataFrame, b5_summary: dict) -> dict:
         # Equivalent peak-month hidden energy (annualized rate if that month's bias masks a fault!)
         max_mo_rel_pct = 100.0 * (max_mo_abs_pp / (100.0 * base_ann["pr_corr"]))
 
+        # Also compute 15-min sub-daily POA distortion RMSE (W/m2 & % of 1000 W/m2) — crucial for azimuth errors
+        # which largely cancel in daily/annual totals yet wreck 15-min expected-power modeling!
+        m_hi = m_valid.values & (poa_ref_ideal >= 100.0)
+        subdaily_poa_rmse_wm2 = float(np.sqrt(np.mean((poa_sim.values[m_hi] - poa_ref_ideal[m_hi]) ** 2)))
+        subdaily_poa_p95_abs_pct = float(np.percentile(np.abs(poa_sim.values[m_hi] - poa_ref_ideal[m_hi]) / poa_ref_ideal[m_hi], 95) * 100.0)
+
         case_rows.append(
             {
                 "case": label,
@@ -287,6 +301,8 @@ def run_sensor_error_study(df: pd.DataFrame, b5_summary: dict) -> dict:
                 "summer_avg_bias_pp": round(summer_mo_pp, 3),
                 "max_monthly_abs_bias_pp": round(max_mo_abs_pp, 3),
                 "max_monthly_rel_error_pct": round(max_mo_rel_pct, 2),
+                "subdaily_poa_rmse_wm2": round(subdaily_poa_rmse_wm2, 1),
+                "subdaily_poa_p95_err_pct": round(subdaily_poa_p95_abs_pct, 2),
                 "equiv_annual_mwh_masked": round(equiv_ann_mwh, 2),
                 "equiv_inverters_masked": round(equiv_ann_mwh / (ann_energy_mwh / NUM_INVERTERS), 2),
             }

@@ -8,7 +8,7 @@ derate_35pct_1d,partial_derating,35.0,1d,20,20,100.0,100.0,1,5.0,120.0
 mdfs_05pct_1d,small_loss_sweep,5.0,1d,20,0,0.0,0.0,0,0.0,
 mdfs_08pct_1d,small_loss_sweep,8.0,1d,20,0,0.0,0.0,0,0.0,
 mdfs_10pct_1d,small_loss_sweep,10.0,1d,20,0,0.0,0.0,0,0.0,
-mdfs_12pct_1d,small_loss_sweep,12.0,1d,20,5,25.0,25.0,0,0.0,135.0
+mdfs_12pct_1d,small_loss_sweep,12.0,1d,20,6,30.0,30.0,0,0.0,135.0
 mdfs_15pct_1d,small_loss_sweep,15.0,1d,20,20,100.0,100.0,1,5.0,120.0
 string_1of6_1d,string_loss,16.7,1d,20,20,100.0,100.0,1,5.0,120.0
 string_1of6_2h,string_loss,16.7,2h,20,20,100.0,100.0,0,0.0,120.0

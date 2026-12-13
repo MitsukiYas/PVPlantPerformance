@@ -1,41 +1,41 @@
 {
   "study_period": "2018-01-01 to 2023-11-07",
-  "total_events": 1764,
+  "total_events": 2967,
   "events_by_type": {
-    "inverter_off": 966,
-    "string_loss": 466,
-    "partial_derating": 326,
+    "inverter_off": 1449,
+    "partial_derating": 934,
+    "string_loss": 578,
     "plant_wide_underperformance": 6
   },
   "active_fault_hours_by_type": {
-    "inverter_off": 16305.2,
-    "partial_derating": 1776.5,
-    "plant_wide_underperformance": 254.2,
-    "string_loss": 30762.0
+    "inverter_off": 15147.0,
+    "partial_derating": 1798.0,
+    "plant_wide_underperformance": 229.2,
+    "string_loss": 30502.8
   },
   "events_by_severity": {
-    "Critical": 670,
-    "Moderate": 616,
-    "High": 478
+    "Critical": 1231,
+    "Moderate": 1171,
+    "High": 565
   },
   "events_by_year": {
-    "2018": 535,
-    "2019": 342,
-    "2020": 148,
-    "2021": 232,
-    "2022": 400,
-    "2023": 107
+    "2018": 829,
+    "2019": 660,
+    "2020": 243,
+    "2021": 319,
+    "2022": 805,
+    "2023": 111
   },
   "top_5_inverters_by_active_fault_hours": {
-    "inv_06": 4385.0,
-    "inv_02": 4156.2,
-    "inv_19": 3985.5,
-    "inv_21": 3658.8,
-    "inv_07": 2749.8
+    "inv_06": 4234.5,
+    "inv_02": 4001.5,
+    "inv_19": 3942.8,
+    "inv_21": 3612.2,
+    "inv_24": 2644.0
   },
   "manual_review_sample": [
     {
-      "event_id": "EVT-0247",
+      "event_id": "EVT-0236",
       "inverter": "inv_24",
       "fault_type": "inverter_off",
       "start_local": "2018-05-28 14:30:00",
@@ -47,79 +47,67 @@
       "trigger_reason": "P_ac <= 0.2 kW while peer >= 5 kW (463.5 active h)"
     },
     {
-      "event_id": "EVT-0352",
-      "inverter": "inv_05",
-      "fault_type": "inverter_off",
-      "start_local": "2018-07-16 14:15:00",
-      "end_local": "2018-08-23 16:45:00",
-      "wall_duration_days": 38.11,
-      "active_fault_hours": 367.0,
-      "median_dev_pct": -100.0,
-      "severity": "Critical",
-      "trigger_reason": "P_ac <= 0.2 kW while peer >= 5 kW (367.0 active h)"
-    },
-    {
-      "event_id": "EVT-0353",
+      "event_id": "EVT-0400",
       "inverter": "inv_10",
       "fault_type": "inverter_off",
       "start_local": "2018-07-17 14:15:00",
-      "end_local": "2018-08-23 10:30:00",
-      "wall_duration_days": 36.85,
-      "active_fault_hours": 366.0,
+      "end_local": "2018-08-23 10:15:00",
+      "wall_duration_days": 36.84,
+      "active_fault_hours": 365.25,
       "median_dev_pct": -100.0,
       "severity": "Critical",
-      "trigger_reason": "P_ac <= 0.2 kW while peer >= 5 kW (366.0 active h)"
+      "trigger_reason": "P_ac <= 0.2 kW while peer >= 5 kW (365.2 active h)"
     },
     {
-      "event_id": "EVT-1715",
+      "event_id": "EVT-0403",
+      "inverter": "inv_23",
+      "fault_type": "inverter_off",
+      "start_local": "2018-07-17 15:15:00",
+      "end_local": "2018-08-23 10:15:00",
+      "wall_duration_days": 36.8,
+      "active_fault_hours": 364.25,
+      "median_dev_pct": -100.0,
+      "severity": "Critical",
+      "trigger_reason": "P_ac <= 0.2 kW while peer >= 5 kW (364.2 active h)"
+    },
+    {
+      "event_id": "EVT-2917",
       "inverter": "inv_05",
       "fault_type": "string_loss",
       "start_local": "2023-07-12 11:30:00",
       "end_local": "2023-11-01 16:45:00",
       "wall_duration_days": 112.23,
-      "active_fault_hours": 972.75,
+      "active_fault_hours": 972.0,
       "median_dev_pct": -16.5,
       "severity": "Critical",
       "trigger_reason": "Peer dev -16.5%, I_dc/peer=0.83, V_dc unavailable (inv_05) (~1/6 strings)"
     },
     {
-      "event_id": "EVT-0569",
-      "inverter": "inv_19",
-      "fault_type": "string_loss",
-      "start_local": "2019-02-14 08:15:00",
-      "end_local": "2019-06-14 11:45:00",
-      "wall_duration_days": 120.11,
-      "active_fault_hours": 843.5,
-      "median_dev_pct": -33.9,
-      "severity": "Critical",
-      "trigger_reason": "Peer dev -33.9%, I_dc/peer=0.66, V_dc/peer=1.00 (~2/6 strings)"
-    },
-    {
-      "event_id": "EVT-0908",
+      "event_id": "EVT-1545",
       "inverter": "inv_02",
       "fault_type": "string_loss",
       "start_local": "2020-02-19 09:45:00",
       "end_local": "2020-06-02 11:15:00",
       "wall_duration_days": 104.03,
-      "active_fault_hours": 711.0,
+      "active_fault_hours": 702.0,
       "median_dev_pct": -16.9,
       "severity": "Critical",
       "trigger_reason": "Peer dev -16.9%, I_dc/peer=0.84, V_dc/peer=1.00 (~1/6 strings)"
     },
     {
-      "event_id": "EVT-0267",
-      "inverter": "inv_07",
-      "fault_type": "partial_derating",
-      "start_local": "2018-06-11 09:15:00",
-      "end_local": "2018-06-16 18:15:00",
-      "wall_duration_days": 5.39,
-      "active_fault_hours": 41.25,
-      "median_dev_pct": -60.6,
+      "event_id": "EVT-1554",
+      "inverter": "inv_06",
+      "fault_type": "string_loss",
+      "start_local": "2020-02-24 15:45:00",
+      "end_local": "2020-05-21 10:45:00",
+      "wall_duration_days": 86.76,
+      "active_fault_hours": 571.25,
+      "median_dev_pct": -17.1,
       "severity": "Critical",
-      "trigger_reason": "Peer dev -60.6%, I_dc/peer=0.39, V_dc/peer=0.33 (non-string derating)"
+      "trigger_reason": "Peer dev -17.1%, I_dc/peer=0.83, V_dc/peer=1.00 (~1/6 strings)"
     },
     {
-      "event_id": "EVT-0256",
+      "event_id": "EVT-0245",
       "inverter": "inv_07",
       "fault_type": "partial_derating",
       "start_local": "2018-06-04 10:45:00",
@@ -131,7 +119,7 @@
       "trigger_reason": "Peer dev -62.7%, I_dc/peer=0.37, V_dc/peer=0.33 (non-string derating)"
     },
     {
-      "event_id": "EVT-0266",
+      "event_id": "EVT-0256",
       "inverter": "inv_06",
       "fault_type": "partial_derating",
       "start_local": "2018-06-11 07:45:00",
@@ -143,19 +131,31 @@
       "trigger_reason": "Peer dev -60.3%, I_dc/peer=0.40, V_dc/peer=0.33 (non-string derating)"
     },
     {
-      "event_id": "EVT-0392",
+      "event_id": "EVT-1145",
+      "inverter": "inv_06",
+      "fault_type": "partial_derating",
+      "start_local": "2019-06-17 16:00:00",
+      "end_local": "2019-06-22 15:45:00",
+      "wall_duration_days": 5.0,
+      "active_fault_hours": 26.0,
+      "median_dev_pct": -65.4,
+      "severity": "Critical",
+      "trigger_reason": "Peer dev -65.4%, I_dc/peer=0.35, V_dc/peer=0.33 (non-string derating)"
+    },
+    {
+      "event_id": "EVT-0516",
       "inverter": "PLANT_FLEET",
       "fault_type": "plant_wide_underperformance",
       "start_local": "2018-08-07 11:00:00",
-      "end_local": "2018-08-23 15:45:00",
-      "wall_duration_days": 17.0,
-      "active_fault_hours": 85.0,
+      "end_local": "2018-08-22 15:45:00",
+      "wall_duration_days": 16.0,
+      "active_fault_hours": 79.75,
       "median_dev_pct": -13.6,
       "severity": "High",
-      "trigger_reason": "Midday fleet median -13.6% vs pvlib model across 17 valid days (soiling/haze/curtailment)"
+      "trigger_reason": "Midday fleet median -13.6% vs pvlib model across 16 valid days (soiling / smoke haze / site-wide derate, min online=18/24)"
     },
     {
-      "event_id": "EVT-0473",
+      "event_id": "EVT-0700",
       "inverter": "PLANT_FLEET",
       "fault_type": "plant_wide_underperformance",
       "start_local": "2018-09-20 11:00:00",
@@ -164,10 +164,10 @@
       "active_fault_hours": 60.0,
       "median_dev_pct": -16.6,
       "severity": "High",
-      "trigger_reason": "Midday fleet median -16.6% vs pvlib model across 12 valid days (soiling/haze/curtailment)"
+      "trigger_reason": "Midday fleet median -16.6% vs pvlib model across 12 valid days (soiling / smoke haze / site-wide derate, min online=21/24)"
     },
     {
-      "event_id": "EVT-0371",
+      "event_id": "EVT-0453",
       "inverter": "PLANT_FLEET",
       "fault_type": "plant_wide_underperformance",
       "start_local": "2018-07-26 11:00:00",
@@ -176,7 +176,7 @@
       "active_fault_hours": 40.0,
       "median_dev_pct": -12.6,
       "severity": "High",
-      "trigger_reason": "Midday fleet median -12.6% vs pvlib model across 8 valid days (soiling/haze/curtailment)"
+      "trigger_reason": "Midday fleet median -12.6% vs pvlib model across 8 valid days (soiling / smoke haze / site-wide derate, min online=18/24)"
     }
   ],
   "figure": "results\\figures\\b4_2_detected_faults_timeline.png"

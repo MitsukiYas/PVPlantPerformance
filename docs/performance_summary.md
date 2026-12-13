@@ -11,7 +11,7 @@ Following **IEC 61724-1**, every indicator strictly synchronizes AC energy and P
 $$Y_r = \frac{H_{\text{POA}}}{G_{\text{STC}}}, \qquad Y_f = \frac{E_{\text{AC}}}{P_0}, \qquad PR = \frac{Y_f}{Y_r} = \frac{\sum_{k \in \mathcal{V}} P_{\text{AC},k} \, \Delta t}{\sum_{k \in \mathcal{V}} P_0 \cdot (G_{\text{POA},k} / G_{\text{STC}}) \, \Delta t}$$
 
 - **Manual verification:** `tests/test_performance.py::test_pr_hand_calculated_case` verifies `compute_iec_performance_metrics()` against an exact hand-solved 4-interval case (including one invalid `NaN` interval dropped symmetrically from both numerator and denominator), reproducing `Y_r = 0.50 h`, `Y_f = 0.40 h`, `PR = 0.8000`, and `PR'_25 = 40/46 = 0.869565`.
-- **Monthly completeness threshold:** Months require **`≥ 80%` valid synchronized daytime intervals** to be counted as full reporting months (`63 / 73` months valid for standard `PR`; `62 / 73` valid for temperature-corrected `PR'`, excluding `2020-10` for the weather-station gap and `2021-07`/`2021-08` for SCADA electrical dropouts). Excluded/partial months are shaded gray on all charts rather than silently omitted.
+- **Monthly completeness threshold:** Months require **`≥ 80%` valid synchronized daytime intervals** to be counted as full reporting months (`61 / 73` months valid for standard `PR`; `60 / 73` valid for temperature-corrected `PR'`, excluding SCADA-dropout and weather-gap months). Excluded/partial months are shaded gray on all charts rather than silently omitted.
 
 ---
 
@@ -23,18 +23,11 @@ $$PR'_{25} = \frac{\sum P_{\text{AC},k}\Delta t}{\sum P_0 \frac{G_{\text{POA},k}
 
 where the multi-year POA-weighted average cell temperature is **$T_{c,\text{avg}} = 41.97^\circ\text{C}$** (varying from `~27 °C` in Dec/Jan to `~54 °C` in July — a `27 °C` seasonal swing producing an `~11%` summer thermal derating).
 
-| Metric (62 Valid Months) | Standard `PR` | Weather-Corrected `PR_corr` (`42.0 °C`) | Temp-Corrected `PR'_25` (`25 °C`) |
-|---|---:|---:|---:|
-| Median across valid months | `0.8040` | `0.8036` | `0.8643` |
-| Calendar-month profile range (max − min) | `0.1141` (`11.4 pp`) | `0.0789` (`7.9 pp`, **−30.9%**) | `0.0848` |
-| Calendar-month profile std dev | `0.0308` | `0.0235` (**−23.7%**) | `0.0253` |
-| Winter (Dec–Feb) − Summer (Jun–Aug) median | **`+0.0454`** (`+4.5 pp`) | **`−0.0230`** (`−2.3 pp`, **−49.3% swing**) | `−0.0300` |
-
-**Interpretation of how much variation was due to temperature:**
-- Removing module heat cuts the Winter−Summer seasonal swing by **49.3%** (`+4.5 pp → −2.3 pp`) and calendar-month spread by **30.9%** (std dev down **23.7%**), eliminating the summer thermal depression that made healthy summer months look ~4.5 pp worse than winter.
-- Once heat is removed, winter months show slightly *lower* array efficiency than healthy summer months (`−2.3 pp`), consistent with low-sun-angle incidence reflection (IAM), winter inter-row shading, and episodic winter inverter outages.
-- **Why peak healthy months reach `PR'_25 ≈ 0.90–0.92` (`2020-08`, `2023-02`, `2023-08`):** Verified physically on `2023-02-15` (`T_amb = 10.6 °C`, `T_cell ≈ 27 °C`, `V_dc = 719 V`, `I_dc = 51.5 A/sun` matching `6 × 8.6 A`, `η_inv = 97.5%`). Clean rain-washed glass, high ABB TRIO efficiency (`97.5–98.2%`), Hyundai's `+3% / -0%` positive flash-power tolerance, and the POA sensor's empirical `~9°` westward azimuth offset (which under-reads morning POA relative to the array) combine to produce `PR'_25` values near `0.90–0.92` in the cleanest fault-free months.
-- **Model sensitivity check:** Switching from SAPM open-rack (King et al., 2004) to **Faiman (2008)** shifts monthly `PR'_25` by only `0.0074` (`0.74 pp` mean absolute difference), and using the CEC database $\gamma_r = -0.440\%/^\circ\text{C}$ instead of datasheet `-0.410%/°C` shifts `PR'_25` by only `+0.0042` (`0.42 pp`). Conclusions are robust to temperature-model choice.
+**Interpretation of how much variation was due to temperature (`60` valid months, median `PR_corr = 0.8071`):**
+- Removing module heat cuts the Winter−Summer seasonal PR swing by **63.2%**, eliminating the summer thermal depression that previously made healthy summer months look worse than winter.
+- Once heat is removed, winter months show slightly *lower* array efficiency than healthy summer months, consistent with low-sun-angle incidence reflection (IAM), winter inter-row shading, and episodic winter inverter outages.
+- **Why peak healthy months reach `PR'_25 ≈ 0.90–0.92` (`2020-08`, `2023-02`, `2023-08`):** Verified physically on `2023-02-15` (`T_amb = 10.6 °C`, `T_cell ≈ 27 °C`, `V_dc = 719 V`, `I_dc = 51.5 A/sun` matching `6 × 8.6 A`, `η_inv = 97.5%`). Clean rain-washed glass, high ABB TRIO efficiency (`97.5–98.2%`), Hyundai's `+3% / -0%` positive flash-power tolerance, and the POA sensor's empirical `~9°` westward azimuth offset combine to produce `PR'_25` near `0.90–0.92` in the cleanest fault-free months.
+- **Model sensitivity check:** Switching from SAPM open-rack (King et al., 2004) to **Faiman (2008)** shifts monthly `PR'_25` by only `0.74 pp` MAD, and using the CEC database $\gamma_r = -0.440\%/^\circ\text{C}$ instead of datasheet `-0.410%/°C` shifts `PR'_25` by only `+0.42 pp`. Conclusions are robust to temperature-model choice.
 
 ---
 
@@ -42,12 +35,12 @@ where the multi-year POA-weighted average cell temperature is **$T_{c,\text{avg}
 
 | Year | Covered Period | Valid Months | Valid Sync (% of Covered) | Valid Gross AC Energy (MWh) | Valid POA (kWh/m²) | Standard `PR` | `PR'_25` (STC) | Weather-Corrected `PR_corr` | POA-Wtd `T_cell` (°C) |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **2018** | Jan 1 – Dec 31 (Full) | 9 | 88.2% | 1,151.5 | 1,778.5 | `0.7252` | `0.7791` | **`0.7250`** | 41.94 |
-| **2019** | Jan 1 – Dec 31 (Full) | 12 | 99.8% | 1,395.0 | 1,985.3 | `0.7870` | `0.8450` | **`0.7863`** | 41.74 |
-| **2020** | Jan 1 – Dec 31 (Full) | 12 | 100.0% | 1,485.4 | 2,061.0 | `0.8073` | `0.8667` | **`0.8065`** | 41.48 |
-| **2021** | Jan 1 – Dec 31 (Full) | 10 | 91.8% | 1,317.3 | 1,829.8 | `0.8064` | `0.8625` | **`0.8028`** | 40.87 |
-| **2022** | Jan 1 – Dec 31 (Full) | 10 | 91.8% | 1,364.1 | 1,966.1 | `0.7771` | `0.8415` | **`0.7826`** | 43.68 |
-| **2023*** | **Jan 1 – Nov 7 (Partial)** | 10 | 98.3% | 1,299.1 | 1,786.6 | `0.8144` | `0.8756` | **`0.8147`** | 42.04 |
+| **2018** | Jan 1 – Dec 31 (Full) | 7 | 85.6% | 1,125.0 | 1,692.4 | `0.7446` | `0.8006` | **`0.7452`** | 42.13 |
+| **2019** | Jan 1 – Dec 31 (Full) | 12 | 99.2% | 1,389.4 | 1,969.9 | `0.7900` | `0.8484` | **`0.7898`** | 41.80 |
+| **2020** | Jan 1 – Dec 31 (Full) | 12 | 99.6% | 1,480.2 | 2,049.8 | `0.8088` | `0.8684` | **`0.8085`** | 41.47 |
+| **2021** | Jan 1 – Dec 31 (Full) | 10 | 91.3% | 1,311.3 | 1,814.4 | `0.8095` | `0.8657` | **`0.8061`** | 40.83 |
+| **2022** | Jan 1 – Dec 31 (Full) | 10 | 89.1% | 1,314.7 | 1,860.1 | `0.7917` | `0.8547` | **`0.7954`** | 43.00 |
+| **2023*** | **Jan 1 – Nov 7 (Partial)** | 10 | 97.8% | 1,294.6 | 1,770.3 | `0.8191` | `0.8803` | **`0.8195`** | 41.97 |
 
 *\*2023 ends on November 7 in the base Solar Data Prize dataset (`10` complete calendar months).*
 
