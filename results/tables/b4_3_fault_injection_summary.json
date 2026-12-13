@@ -1,0 +1,248 @@
+{
+  "note": "ALL METRICS BELOW ARE FROM SIMULATED FAULTS INJECTED ONTO VERIFIED HEALTHY 2021/2023 DAYS (NO MAINTENANCE LOGS EXIST).",
+  "n_healthy_control_windows": 64,
+  "control_false_alarms": 0,
+  "control_fpr_pct": 0.0,
+  "target_fault_cases_total": 200,
+  "target_fault_hit_rate_pct": 100.0,
+  "target_fault_class_acc_pct": 100.0,
+  "target_fault_med_delay_min": 120.0,
+  "mdfs_sweep_1d": [
+    {
+      "severity_pct": 5.0,
+      "hit_rate_pct": 0.0,
+      "med_delay_min": NaN
+    },
+    {
+      "severity_pct": 8.0,
+      "hit_rate_pct": 0.0,
+      "med_delay_min": NaN
+    },
+    {
+      "severity_pct": 10.0,
+      "hit_rate_pct": 0.0,
+      "med_delay_min": NaN
+    },
+    {
+      "severity_pct": 12.0,
+      "hit_rate_pct": 25.0,
+      "med_delay_min": 135.0
+    },
+    {
+      "severity_pct": 15.0,
+      "hit_rate_pct": 100.0,
+      "med_delay_min": 120.0
+    }
+  ],
+  "by_scenario": [
+    {
+      "scenario": "off_1d",
+      "fault_type": "inverter_off",
+      "severity_pct": 100.0,
+      "duration_label": "1d",
+      "n_cases": 20,
+      "hits": 20,
+      "hit_rate_pct": 100.0,
+      "class_acc_pct": 100.0,
+      "false_alarms": 0,
+      "false_alarm_rate_pct": 0.0,
+      "med_delay_min": 60.0
+    },
+    {
+      "scenario": "off_1h",
+      "fault_type": "inverter_off",
+      "severity_pct": 100.0,
+      "duration_label": "1h",
+      "n_cases": 20,
+      "hits": 20,
+      "hit_rate_pct": 100.0,
+      "class_acc_pct": 100.0,
+      "false_alarms": 0,
+      "false_alarm_rate_pct": 0.0,
+      "med_delay_min": 60.0
+    },
+    {
+      "scenario": "off_2h",
+      "fault_type": "inverter_off",
+      "severity_pct": 100.0,
+      "duration_label": "2h",
+      "n_cases": 20,
+      "hits": 20,
+      "hit_rate_pct": 100.0,
+      "class_acc_pct": 100.0,
+      "false_alarms": 0,
+      "false_alarm_rate_pct": 0.0,
+      "med_delay_min": 60.0
+    },
+    {
+      "scenario": "healthy_control",
+      "fault_type": "none",
+      "severity_pct": 0.0,
+      "duration_label": "3d_clean",
+      "n_cases": 64,
+      "hits": 0,
+      "hit_rate_pct": 0.0,
+      "class_acc_pct": 100.0,
+      "false_alarms": 0,
+      "false_alarm_rate_pct": 0.0,
+      "med_delay_min": NaN
+    },
+    {
+      "scenario": "derate_20pct_1d",
+      "fault_type": "partial_derating",
+      "severity_pct": 20.0,
+      "duration_label": "1d",
+      "n_cases": 20,
+      "hits": 20,
+      "hit_rate_pct": 100.0,
+      "class_acc_pct": 100.0,
+      "false_alarms": 1,
+      "false_alarm_rate_pct": 5.0,
+      "med_delay_min": 120.0
+    },
+    {
+      "scenario": "derate_35pct_1d",
+      "fault_type": "partial_derating",
+      "severity_pct": 35.0,
+      "duration_label": "1d",
+      "n_cases": 20,
+      "hits": 20,
+      "hit_rate_pct": 100.0,
+      "class_acc_pct": 100.0,
+      "false_alarms": 1,
+      "false_alarm_rate_pct": 5.0,
+      "med_delay_min": 120.0
+    },
+    {
+      "scenario": "mdfs_05pct_1d",
+      "fault_type": "small_loss_sweep",
+      "severity_pct": 5.0,
+      "duration_label": "1d",
+      "n_cases": 20,
+      "hits": 0,
+      "hit_rate_pct": 0.0,
+      "class_acc_pct": 0.0,
+      "false_alarms": 0,
+      "false_alarm_rate_pct": 0.0,
+      "med_delay_min": NaN
+    },
+    {
+      "scenario": "mdfs_08pct_1d",
+      "fault_type": "small_loss_sweep",
+      "severity_pct": 8.0,
+      "duration_label": "1d",
+      "n_cases": 20,
+      "hits": 0,
+      "hit_rate_pct": 0.0,
+      "class_acc_pct": 0.0,
+      "false_alarms": 0,
+      "false_alarm_rate_pct": 0.0,
+      "med_delay_min": NaN
+    },
+    {
+      "scenario": "mdfs_10pct_1d",
+      "fault_type": "small_loss_sweep",
+      "severity_pct": 10.0,
+      "duration_label": "1d",
+      "n_cases": 20,
+      "hits": 0,
+      "hit_rate_pct": 0.0,
+      "class_acc_pct": 0.0,
+      "false_alarms": 0,
+      "false_alarm_rate_pct": 0.0,
+      "med_delay_min": NaN
+    },
+    {
+      "scenario": "mdfs_12pct_1d",
+      "fault_type": "small_loss_sweep",
+      "severity_pct": 12.0,
+      "duration_label": "1d",
+      "n_cases": 20,
+      "hits": 5,
+      "hit_rate_pct": 25.0,
+      "class_acc_pct": 25.0,
+      "false_alarms": 0,
+      "false_alarm_rate_pct": 0.0,
+      "med_delay_min": 135.0
+    },
+    {
+      "scenario": "mdfs_15pct_1d",
+      "fault_type": "small_loss_sweep",
+      "severity_pct": 15.0,
+      "duration_label": "1d",
+      "n_cases": 20,
+      "hits": 20,
+      "hit_rate_pct": 100.0,
+      "class_acc_pct": 100.0,
+      "false_alarms": 1,
+      "false_alarm_rate_pct": 5.0,
+      "med_delay_min": 120.0
+    },
+    {
+      "scenario": "string_1of6_1d",
+      "fault_type": "string_loss",
+      "severity_pct": 16.7,
+      "duration_label": "1d",
+      "n_cases": 20,
+      "hits": 20,
+      "hit_rate_pct": 100.0,
+      "class_acc_pct": 100.0,
+      "false_alarms": 1,
+      "false_alarm_rate_pct": 5.0,
+      "med_delay_min": 120.0
+    },
+    {
+      "scenario": "string_1of6_2h",
+      "fault_type": "string_loss",
+      "severity_pct": 16.7,
+      "duration_label": "2h",
+      "n_cases": 20,
+      "hits": 20,
+      "hit_rate_pct": 100.0,
+      "class_acc_pct": 100.0,
+      "false_alarms": 0,
+      "false_alarm_rate_pct": 0.0,
+      "med_delay_min": 120.0
+    },
+    {
+      "scenario": "string_1of6_3d",
+      "fault_type": "string_loss",
+      "severity_pct": 16.7,
+      "duration_label": "3d",
+      "n_cases": 20,
+      "hits": 20,
+      "hit_rate_pct": 100.0,
+      "class_acc_pct": 100.0,
+      "false_alarms": 0,
+      "false_alarm_rate_pct": 0.0,
+      "med_delay_min": 120.0
+    },
+    {
+      "scenario": "string_2of6_1d",
+      "fault_type": "string_loss",
+      "severity_pct": 33.3,
+      "duration_label": "1d",
+      "n_cases": 20,
+      "hits": 20,
+      "hit_rate_pct": 100.0,
+      "class_acc_pct": 100.0,
+      "false_alarms": 1,
+      "false_alarm_rate_pct": 5.0,
+      "med_delay_min": 120.0
+    },
+    {
+      "scenario": "string_3of6_1d",
+      "fault_type": "string_loss",
+      "severity_pct": 50.0,
+      "duration_label": "1d",
+      "n_cases": 20,
+      "hits": 20,
+      "hit_rate_pct": 100.0,
+      "class_acc_pct": 100.0,
+      "false_alarms": 1,
+      "false_alarm_rate_pct": 5.0,
+      "med_delay_min": 120.0
+    }
+  ],
+  "figure": "results\\figures\\b4_3_fault_injection_eval.png"
+}
