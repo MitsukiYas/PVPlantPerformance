@@ -49,8 +49,8 @@ The entire pipeline is deterministic and script-based (zero notebook execution-o
 ### 1. Environment Setup
 
 ```bash
-git clone <repository-url>
-cd pv-plant-performance
+git clone https://github.com/MitsukiYas/PVPlantPerformance.git
+cd PVPlantPerformance
 
 python -m venv .venv
 # Windows PowerShell:
