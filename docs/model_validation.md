@@ -22,7 +22,7 @@ Following the parsimony principle (*start simple, add complexity only when warra
   1. **Full year 2021** ($n = 13{,}140$, all 4 seasons, excluding Jul–Aug SCADA dropout intervals).
   2. **Healthy 2023** ($n = 11{,}369$, Jan–Jun & Aug–Oct, excluding the July 2023 plant crash) — tests 3-year temporal generalization.
 
-See [b3_1_expected_vs_measured_days.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b3_1_expected_vs_measured_days.png) for 2 clear and 2 cloudy/variable validation days from 2021.
+See [b3_1_expected_vs_measured_days.png](../results/figures/b3_1_expected_vs_measured_days.png) for 2 clear and 2 cloudy/variable validation days from 2021.
 
 ---
 
@@ -49,11 +49,11 @@ See [b3_1_expected_vs_measured_days.png](file:///C:/Users/Pedro/Documents/pv-pla
 | **Val Midday (`11:00–15:00`, Core) — Physics** | 10,550 | `+0.21` | **`0.90` (`3.0%`)** | **`1.93` (`6.4%`)** | `0.9027` | **`-8.7 / -0.3 / +7.1`** (`IQR 4.3%`) |
 
 ### 2.3 Where the Model Works Well vs. Where Systematic Errors Appear
-Inspecting the stratified validation breakdown ([b3_3_validation_stratified.csv](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/tables/b3_3_validation_stratified.csv) and [b3_3_model_validation.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b3_3_model_validation.png)) reveals **exact operating envelopes**:
+Inspecting the stratified validation breakdown ([b3_3_validation_stratified.csv](../results/tables/b3_3_validation_stratified.csv) and [b3_3_model_validation.png](../results/figures/b3_3_model_validation.png)) reveals **exact operating envelopes**:
 
 1. **Strongest performance (high irradiance, hot weather, midday):**
    - At **`POA ≥ 800 W/m²`**: `MAE = 0.77 kW` (`2.6%` rated), `RMSE = 1.55 kW` (`5.2%` rated), relative error `P05/P95 = [-4.7%, +6.8%]` — **27% lower RMSE** than the simple linear baseline (`2.13 kW`), which fails to clip at `30.0 kW`.
-   - At **`T_cell > 55 °C`** (hot summer afternoons): `MAE = 0.66 kW`, `RMSE = 1.29 kW` (`4.3%` rated) vs. `2.14 kW` for simple linear — **40% lower RMSE**, proving the SAPM + $\gamma$ thermal stage works accurately.
+   - At **`T_cell > 55 °C`** (hot summer afternoons): `MAE = 0.66 kW`, `RMSE = 1.29 kW` (`4.3%` rated) vs. `2.14 kW` for simple linear — **40% lower RMSE**, showing the SAPM + $\gamma$ thermal stage works accurately.
    - During **Spring (`RMSE = 1.75 kW`)** and **Summer (`RMSE = 1.78 kW`)**, errors are tight and well-behaved.
 2. **Systematic morning vs. afternoon residual S-curve (caused by the field POA sensor's ~9.3° westward azimuth offset!):**
    - Look at Panel 2 of `b3_3_model_validation.png`: hourly MBE forms a clean antisymmetric S-curve crossing zero at **12:00 noon (`MBE = +0.015 kW, MAE = 0.65 kW`)**:
@@ -71,7 +71,7 @@ Because the fleet-median peer reference completely cancels the POA sensor's `~9.
 
 ## 3. Peer-Inverter Comparison & Manual Review of 3 Worst Cases (Task B3.2)
 
-Comparing each inverter's specific power ($P_{\text{inv}} / 37.2\text{ kW}$) against the fleet median on **unclipped** daytime intervals (`3 kW < peer_med < 29 kW`, preventing midday `30 kW` clipping saturation from hiding partial string faults) produced [b3_2_daily_peer_deviations.csv](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/tables/b3_2_daily_peer_deviations.csv), [b3_2_inverter_peer_summary.csv](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/tables/b3_2_inverter_peer_summary.csv), and the 6-year heatmap [b3_2_peer_deviation_heatmap.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b3_2_peer_deviation_heatmap.png).
+Comparing each inverter's specific power ($P_{\text{inv}} / 37.2\text{ kW}$) against the fleet median on **unclipped** daytime intervals (`3 kW < peer_med < 29 kW`, preventing midday `30 kW` clipping saturation from hiding partial string faults) produced [b3_2_daily_peer_deviations.csv](../results/tables/b3_2_daily_peer_deviations.csv), [b3_2_inverter_peer_summary.csv](../results/tables/b3_2_inverter_peer_summary.csv), and the 6-year heatmap [b3_2_peer_deviation_heatmap.png](../results/figures/b3_2_peer_deviation_heatmap.png).
 
 ### 3.1 Five Worst Inverters Over 2018–2023 (Cumulative Loss vs. Fleet Median)
 | Inverter | Median Daily Dev (%) | Days `< -10%` | Days `< -25%` | Days `< -80%` (Offline) | Energy 2018–23 (MWh) | Cumulative Diff vs. Peer (MWh) |
@@ -83,14 +83,14 @@ Comparing each inverter's specific power ($P_{\text{inv}} / 37.2\text{ kW}$) aga
 | **`inv_24`** | `+0.5%` | `314` | `158` | `130` | `323.5` | **`-30.4 MWh`** |
 
 ### 3.2 Manual Review of the 3 Largest Sustained Single-Inverter Episodes
-See [b3_2_worst_cases_review.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b3_2_worst_cases_review.png):
+See [b3_2_worst_cases_review.png](../results/figures/b3_2_worst_cases_review.png):
 
 1. **`inv_06` (`2018-12-19` to `2019-07-24`, 218 days — `13.6 MWh` lost vs. peer):**
    - *Electrical trace:* Midday median `P_ac = 13.4 kW` vs. peer `20.6 kW`, `I_dc = 19.5 A` vs. `30.6 A`, `V_dc = 677.8 V` vs. `689.5 V`, with `21%` of midday intervals at `0 kW`.
    - *Symptom pattern:* Begins in December 2018 as a steady **`-16%` to `-18%`** deficit (consistent with 1 missing string), then escalates from April to July 2019 into frequent full-day inverter shutdowns (`0 kWh` spikes) before abruptly returning to normal peer tracking on `2019-07-25`.
 2. **`inv_19` (`2018-11-08` to `2019-06-14`, 219 days — `12.3 MWh` lost vs. peer):**
    - *Electrical trace:* Midday median `P_ac = 12.3 kW` vs. peer `20.0 kW` (**`-33.9%` median daily deviation**), **`I_dc = 17.9 A` vs. `28.8 A`** (ratio `0.62`, i.e., `~4/6` strings!), **`V_dc = 700.7 V` vs. `704.6 V`** (normal!), and **only `0.5%` zero-power intervals**!
-   - *Symptom pattern:* Textbook **2-of-6 string loss (or 1 failed MPPT/combiner input)** running silently for 7 full months with zero inverter-off alarms until repaired on `2019-06-15`.
+   - *Symptom pattern:* consistent with a **2-of-6 string loss (or 1 failed MPPT/combiner input)** running silently for 7 full months with zero inverter-off alarms until repaired on `2019-06-15`.
 3. **`inv_05` (`2018-04-05` to `2018-08-23`, 141 days — `11.8 MWh` lost vs. peer):**
    - *Electrical trace:* Midday median `P_ac = 10.4 kW` vs. peer `20.3 kW`, `I_dc = 15.5 A` vs. `31.7 A` (`V_dc` channel absent from raw CSV), with `34%` zero-power intervals.
    - *Symptom pattern:* Progressive partial derating from April to mid-July 2018 followed by a **complete 34-day continuous inverter outage (`0 kWh/day`)** from `2018-07-20` through `2018-08-22`, recovering abruptly on `2018-08-23`.

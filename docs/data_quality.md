@@ -34,7 +34,7 @@ Four base CSV files were downloaded from OEDI S3 (`s3://oedi-data-lake/pvdaq/202
 
 ### 2.2 Timezone, DST & Timestamp Convention Verification
 1. **Timezone (`US/Pacific`, DST-aware `PST8PDT`):** Confirmed empirically via both (a) 1-hour spring-forward timestamp jumps in March (`dt = 3900 s` in 5-min data, `4500 s` in 15-min data) and (b) `pvlib` clear-sky POA alignment across Winter (PST, UTC-8) and Spring/Summer/Autumn (PDT, UTC-7). Under a fixed-PST hypothesis, summer solar noon shifts by `+70 min` (`r = 0.85`), whereas under `US/Pacific` all four seasons align to the exact 15-minute peak (`results/figures/b1_2_clearsky_time_validation.png`).
-2. **Synchronization between electrical & irradiance:** Cloud-transient first-difference cross-correlation ($\text{corr}(\Delta P_{\text{inv}}, \Delta G_{\text{POA}})$ across Spring 2021) peaks sharply at **lag = 0 min (`r = 0.912`)** versus `-0.22` at ±5 min—proving zero clock offset between the weather station and inverter loggers.
+2. **Synchronization between electrical & irradiance:** Cloud-transient first-difference cross-correlation ($\text{corr}(\Delta P_{\text{inv}}, \Delta G_{\text{POA}})$ across Spring 2021) peaks sharply at **lag = 0 min (`r = 0.912`)** versus `-0.22` at ±5 min—indicating no clock offset between the weather station and inverter loggers.
 3. **Left-labeled (`"L"`) 15-min aggregation:** Comparing 5-min inverter sums resampled to 15-min against the 15-min revenue meter confirms left-labeled bins `[T, T+15min)` achieve `r = 0.9854, MAD = 6.67 kW`, outperforming right-labeled `(T-15min, T]` (`MAD = 17.79 kW`). Accordingly, `pvlib` solar position and clear-sky POA are evaluated at **interval midpoint `T + 7.5 min`**.
 4. **Master grid:** `data/processed/plant_15min_clean.parquet` spans **`2017-11-01 00:00` to `2023-11-07 23:45` local (`211,012` continuous 15-min UTC intervals, `84.28 MB`)**.
 
@@ -42,7 +42,7 @@ Four base CSV files were downloaded from OEDI S3 (`s3://oedi-data-lake/pvdaq/202
 
 ## 3. Empirical Inverter Capacity & Stringing Verification
 
-Although `2107_system_metadata.json` lists unlinked module blocks of `120` (×19), `160` (×1), `200` (×1), and `80` (×3) modules (`inverter_id = "None"`), operational data from 2018–2023 proves that **all 24 inverters have identical installed DC capacity (`120 modules = 37.2 kW DC` each)**:
+Although `2107_system_metadata.json` lists unlinked module blocks of `120` (×19), `160` (×1), `200` (×1), and `80` (×3) modules (`inverter_id = "None"`), operational data from 2018–2023 indicates that **all 24 inverters have identical installed DC capacity (`120 modules = 37.2 kW DC` each)**:
 - Every inverter (`inv_01` through `inv_24`) clips flat at `30.00 kW AC` (`p99.9 = 29.96–30.00 kW`).
 - Across each inverter's healthiest year, moderate-irradiance slopes (`POA ∈ [350, 550] W/m²`) normalize to **`116–123` modules** for every single inverter (total = `2,880 modules = 892.8 kW DC`).
 - Healthy clear-day operating DC points sit at **$V_{\text{DC}} \approx 680\text{ V}$** and **$I_{\text{DC}} \approx 32.2\text{ A}$** (`~21.5 kW` at moderate morning sun), with visibly faulted inverters dropping in exact `1/6` current steps (`26.8 A` = 5/6 strings, `21.4 A` = 4/6 strings) at unchanged `~682 V`. This identifies the electrical stringing as **`20 modules/string × 6 parallel strings = 120 modules (37.2 kW DC)` per inverter** (`DC/AC = 1.35` nominal / `1.24` at 30 kW max).
@@ -51,7 +51,7 @@ Although `2107_system_metadata.json` lists unlinked module blocks of `120` (×19
 
 ## 4. Non-Destructive Quality Flags & Exclusion Criteria (Task B1.3)
 
-Raw/SI measurements are **never deleted or overwritten**; instead, explicit boolean flags are appended in `plant_15min_clean.parquet`. Critically, **daytime zero inverter power (`flag_inv_XX_zero_day`) is flagged separately and NOT treated as invalid**, so genuine inverter trips remain visible for Phase B2 PR and Phase B4 fault detection.
+Raw/SI measurements are **never deleted or overwritten**; instead, explicit boolean flags are appended in `plant_15min_clean.parquet`. **Daytime zero inverter power (`flag_inv_XX_zero_day`) is flagged separately and NOT treated as invalid**, so genuine inverter trips remain visible for Phase B2 PR and Phase B4 fault detection.
 
 | Flag | Criterion | 15-min Count | Justification |
 |---|---|---:|---|
@@ -82,7 +82,7 @@ Raw/SI measurements are **never deleted or overwritten**; instead, explicit bool
 | **Revenue Meter** | `99.84%` | `99.81%` | Nearly continuous across entire 6-year span |
 | **All 24 Inverters Valid** | `99.71%` | `99.77%` | High telemetry availability (note: `4,042` intervals of full + partial SCADA comms dropout are flagged separately via `flag_elec_scada_dropout`) |
 
-Full month-by-month breakdown is saved in [b1_3_monthly_data_quality.csv](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/tables/b1_3_monthly_data_quality.csv) and visualized in [b1_3_data_quality_summary.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b1_3_data_quality_summary.png).
+Full month-by-month breakdown is saved in [b1_3_monthly_data_quality.csv](../results/tables/b1_3_monthly_data_quality.csv) and visualized in [b1_3_data_quality_summary.png](../results/figures/b1_3_data_quality_summary.png).
 
 ### 5.2 Revenue Meter vs. Sum of Inverters: Behind-the-Meter Agricultural Load Discovery
 Comparing `meter_ac_power_kw` against `inv_sum_clean_ac_power_kw` (`results/figures/b1_3_meter_and_sensor_checks.png`) revealed two distinct operational regimes:
@@ -101,14 +101,14 @@ Auditing midday clear-sky ratios (`p95(POA_meas / POA_cs)`, using Ineichen & Per
 ---
 
 ## 6. Generated Phase B1 Artifacts
-- Code: [download.py](file:///C:/Users/Pedro/Documents/pv-plant-performance/src/download.py), [units_time.py](file:///C:/Users/Pedro/Documents/pv-plant-performance/src/units_time.py), [cleaning.py](file:///C:/Users/Pedro/Documents/pv-plant-performance/src/cleaning.py)
+- Code: [download.py](../src/download.py), [units_time.py](../src/units_time.py), [cleaning.py](../src/cleaning.py)
 - Clean dataset (git-ignored): `data/processed/plant_15min_clean.parquet` (`211,012` rows, `84.33 MB`)
 - Figures:
-  - [b1_1_sample_week.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b1_1_sample_week.png)
-  - [b1_2_clearsky_time_validation.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b1_2_clearsky_time_validation.png)
-  - [b1_3_data_quality_summary.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b1_3_data_quality_summary.png)
-  - [b1_3_meter_and_sensor_checks.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b1_3_meter_and_sensor_checks.png)
-- Tables: [b1_3_monthly_data_quality.csv](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/tables/b1_3_monthly_data_quality.csv), [b1_3_sensor_stability_annual.csv](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/tables/b1_3_sensor_stability_annual.csv)
+  - [b1_1_sample_week.png](../results/figures/b1_1_sample_week.png)
+  - [b1_2_clearsky_time_validation.png](../results/figures/b1_2_clearsky_time_validation.png)
+  - [b1_3_data_quality_summary.png](../results/figures/b1_3_data_quality_summary.png)
+  - [b1_3_meter_and_sensor_checks.png](../results/figures/b1_3_meter_and_sensor_checks.png)
+- Tables: [b1_3_monthly_data_quality.csv](../results/tables/b1_3_monthly_data_quality.csv), [b1_3_sensor_stability_annual.csv](../results/tables/b1_3_sensor_stability_annual.csv)
 
 ## 7. References
 1. **Deline, C. et al. (2021).** *Photovoltaic Data Acquisition (PVDAQ) Public Datasets.* NREL / OEDI Submission 4568. `https://doi.org/10.25984/1846021` (CC BY 4.0).

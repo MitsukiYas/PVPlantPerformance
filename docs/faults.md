@@ -22,7 +22,7 @@ Every inverter in System 2107 has identical installed capacity (`20 modules/stri
 
 ## 2. Rule-Based Detector Design & Real-Plant Results (Task B4.2)
 
-Implemented in [detector.py](file:///C:/Users/Pedro/Documents/pv-plant-performance/src/detector.py). Every threshold was **pre-justified from Phase B3.3's validation residual distribution** before running on the 6-year dataset:
+Implemented in [detector.py](../src/detector.py). Every threshold was **pre-justified from Phase B3.3's validation residual distribution** before running on the 6-year dataset:
 
 1. **Inverter Off / Trip (`inverter_off`):** `P_ac ≤ 0.2 kW` while fleet median `peer_p ≥ 5.0 kW` (`n_inv_online ≥ 12`, non-SCADA-dropout), persistence **`≥ 4` active intervals (`1.0 h`)**.
 2. **Partial Underperformance (`string_loss` vs. `partial_derating`):** Evaluated strictly on unclipped intervals (`5.0 ≤ peer_p < 29.0 kW`, `P_ac > 0.2 kW`), requiring `(P_ac − peer_p) / peer_p < -12%` for **`≥ 8` active intervals (`2.0 h`)** (safely outside Phase B3's `±2–4%` healthy peer spread while capturing a single `1/6 = -16.7%` string loss). Contiguous alarms are grouped into physical events (bridging overnight/clipping/cloudy gaps `≤ 36 h`) and classified holistically at the event level:
@@ -31,7 +31,7 @@ Implemented in [detector.py](file:///C:/Users/Pedro/Documents/pv-plant-performan
 3. **Plant-Wide Underperformance (`plant_wide_underperformance`):** Daily midday (`11:00–15:00`, `POA ≥ 200 W/m²`, `elev > 15°`) healthy fleet median falls **`< -12%`** below `pvlib` expected power (outside Phase B3.3's midday `P05 = -8.7%`) for **`≥ 3` consecutive valid days**.
 
 ### Summary of Real-Plant Detected Events (`2018-01-01` to `2023-11-07`, Zero Overlapping Spans per Inverter)
-Full catalog in [b4_2_detected_events.csv](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/tables/b4_2_detected_events.csv) and timeline in [b4_2_detected_faults_timeline.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b4_2_detected_faults_timeline.png). Breaking event bridging across mutually exclusive states guarantees **`0` overlapping event windows** on any inverter.
+Full catalog in [b4_2_detected_events.csv](../results/tables/b4_2_detected_events.csv) and timeline in [b4_2_detected_faults_timeline.png](../results/figures/b4_2_detected_faults_timeline.png). Breaking event bridging across mutually exclusive states guarantees **`0` overlapping event windows** on any inverter.
 
 | Fault Class | Events | Typical Physical Signature |
 |---|---:|---|
@@ -43,7 +43,7 @@ Full catalog in [b4_2_detected_events.csv](file:///C:/Users/Pedro/Documents/pv-p
 
 ### Manual Review of Representative Real Events
 - **`EVT-0247` (`inv_24`, `inverter_off`, `2018-05-28` to `2018-07-10`, 43 days / `463.5` active h):** Complete shutdown (`-100%`) during peak summer irradiance.
-- **`EVT-0569` (`inv_19`, `string_loss`, `2019-02-14` to `2019-06-14`, 120 days / `843.5` active h):** Median `-33.9%`, `I_dc/peer = 0.66`, `V_dc/peer = 1.00` — textbook 2-of-6 string loss.
+- **`EVT-0569` (`inv_19`, `string_loss`, `2019-02-14` to `2019-06-14`, 120 days / `843.5` active h):** Median `-33.9%`, `I_dc/peer = 0.66`, `V_dc/peer = 1.00` — consistent with a 2-of-6 string loss.
 - **`EVT-1715` (`inv_05`, `string_loss`, `2023-07-12` to `2023-11-01`, 112 days / `972.8` active h):** Median `-16.5%`, `I_dc/peer = 0.83` (~1/6 string loss; `V_dc` unavailable on `inv_05`).
 - **`EVT-0267` (`inv_07`, `partial_derating`, `2018-06-11` to `2018-06-16`, 5.4 days / `41.3` active h):** Median `-60.6%`, `I_dc/peer = 0.39`, `V_dc/peer = 0.33` — severe DC bus/MPPT voltage collapse.
 - **`EVT-0371`, `EVT-0392`, `EVT-0473` (`PLANT_FLEET`, `plant_wide_underperformance`, `2018-07-26` to `2018-10-01`):** Fleet-wide `-12.6%` to `-16.6%` midday deficit coinciding precisely with the 2018 Mendocino Complex Fire in Colusa County (CAL FIRE, 2018).
@@ -54,7 +54,7 @@ Full catalog in [b4_2_detected_events.csv](file:///C:/Users/Pedro/Documents/pv-p
 
 > **Important disclaimer:** Because System 2107 has no maintenance logs, **all recall, false-alarm, and delay figures in §3 and §4 are measured on SIMULATED faults** injected onto verified healthy 3-day windows from strictly reserved **2021 and healthy 2023** days across all 4 seasons (`64` untouched healthy control windows + `20` balanced windows per fault scenario).
 
-Implemented in [fault_injection.py](file:///C:/Users/Pedro/Documents/pv-plant-performance/src/fault_injection.py); results in [b4_3_fault_injection_results.csv](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/tables/b4_3_fault_injection_results.csv) and [b4_3_fault_injection_eval.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b4_3_fault_injection_eval.png).
+Implemented in [fault_injection.py](../src/fault_injection.py); results in [b4_3_fault_injection_results.csv](../results/tables/b4_3_fault_injection_results.csv) and [b4_3_fault_injection_eval.png](../results/figures/b4_3_fault_injection_eval.png).
 
 | Simulated Fault Category | Injected Scenarios (`n = 20` each) | Hit Rate (TPR) | Exact Class Accuracy | Outside-GT FA Rate | Median Detection Delay |
 |---|---|---:|---:|---:|---:|
@@ -70,9 +70,9 @@ Implemented in [fault_injection.py](file:///C:/Users/Pedro/Documents/pv-plant-pe
 
 ## 4. Honest Comparison with Machine Learning — Isolation Forest (Task B4.4)
 
-Implemented in [ml_comparison.py](file:///C:/Users/Pedro/Documents/pv-plant-performance/src/ml_comparison.py). An unsupervised **Isolation Forest** (Liu et al., 2008; `n_estimators = 200, contamination = 0.01`, persistence `≥ 6` active intervals = `1.5 h`) was trained **strictly on `59,368` verified healthy operational intervals from 2020** using 6 pure observable features (`rel_p_peer`, `rel_i_peer`, `rel_v_peer`, `rel_p_model`, causal 2-hour rolling `rel_p_peer`, and `P_ac / 30`)—with **zero overlap with the 2021/2023 test windows** and **zero target-leaking rule flags**.
+Implemented in [ml_comparison.py](../src/ml_comparison.py). An unsupervised **Isolation Forest** (Liu et al., 2008; `n_estimators = 200, contamination = 0.01`, persistence `≥ 6` active intervals = `1.5 h`) was trained **strictly on `59,368` verified healthy operational intervals from 2020** using 6 pure observable features (`rel_p_peer`, `rel_i_peer`, `rel_v_peer`, `rel_p_model`, causal 2-hour rolling `rel_p_peer`, and `P_ac / 30`)—with **zero overlap with the 2021/2023 test windows** and **zero target-leaking rule flags**.
 
-Full comparison in [b4_4_rule_vs_ml_comparison.csv](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/tables/b4_4_rule_vs_ml_comparison.csv) and [b4_4_rule_vs_ml_comparison.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b4_4_rule_vs_ml_comparison.png).
+Full comparison in [b4_4_rule_vs_ml_comparison.csv](../results/tables/b4_4_rule_vs_ml_comparison.csv) and [b4_4_rule_vs_ml_comparison.png](../results/figures/b4_4_rule_vs_ml_comparison.png).
 
 | Criterion (Identical 2021/2023 Simulated Benchmark) | Rule-Based Detector | Isolation Forest (`p ≥ 6`, `1.5 h`) | Isolation Forest (`p ≥ 4`, `1.0 h`) |
 |---|---|---|---|
@@ -88,7 +88,7 @@ Full comparison in [b4_4_rule_vs_ml_comparison.csv](file:///C:/Users/Pedro/Docum
 
 ### Practical Plant Recommendation
 **Use the Rule-Based Detector as the primary O&M alarm engine, optionally paired with Isolation Forest as a low-priority early-warning watcher:**
-1. Even when Isolation Forest is given equal 1-hour persistence (`p ≥ 4`) and matches rules at `100%` simulated recall / `0%` control FPR (`F1 = 1.000`), the **rule-based detector remains strictly preferable for primary O&M dispatch**: it classifies *what* failed (`inverter_off` vs `~1/6` or `~2/6` `string_loss` vs voltage-abnormal `partial_derating`), tells the technician exactly what tool to carry, and requires zero retraining as modules age.
+1. Even when Isolation Forest is given equal 1-hour persistence (`p ≥ 4`) and matches the rules on the simulated benchmark (every injected fault ≥ 15% flagged, no false alarms in the 64 control windows), the **rule-based detector remains strictly preferable for primary O&M dispatch**: it classifies *what* failed (`inverter_off` vs `~1/6` or `~2/6` `string_loss` vs voltage-abnormal `partial_derating`), tells the technician exactly what tool to carry, and requires zero retraining as modules age.
 2. **Where ML genuinely adds value:** Because Isolation Forest evaluates `P_ac`, `I_dc`, `V_dc`, and 2-hour rolling trends jointly, it lowers MDFS from **`~13–14%` down to `~8%`** with `0%` control FPR—making it genuinely useful as a secondary weekly *subtle-degradation/soiling* alert for partial losses smaller than one full string (`-8%` to `-12%`).
 
 ---

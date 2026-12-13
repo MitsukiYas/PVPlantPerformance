@@ -5,9 +5,9 @@ results/figures/ to produce a concise, owner-first 6-page consulting report:
     docs/technical_report.pdf
 
 Structure (non-chronological, executive-first per Task B6.1):
-  Page 1: Executive Summary, KPI Cards & Monday-Morning O&M Action Plan
+  Page 1: Executive Summary, KPI Cards & Priority O&M Action Plan
   Page 2: Six-Year Plant Performance Evolution & Temperature Correction
-  Page 3: Energy Loss Pareto, Cause Ranking & PR Coherence Check
+  Page 3: Energy Loss Pareto, Cause Ranking & PR Consistency Check
   Page 4: Fleet Peer Heatmap & Three Actionable O&M Case Studies
   Page 5: Irradiance Sensor Error Study (Thesis Connection: EKO MS-80 & +/-0.5 deg)
   Page 6: Methodology, Validation, Simulated Detector Evaluation, Limitations & References
@@ -124,7 +124,7 @@ def build_technical_report() -> Path:
     story = []
 
     # =========================================================================
-    # PAGE 1 — EXECUTIVE SUMMARY & MONDAY-MORNING O&M ACTION PLAN
+    # PAGE 1 — EXECUTIVE SUMMARY & PRIORITY O&M ACTION PLAN
     # =========================================================================
     banner = Table(
         [[Paragraph("PV Plant Performance &amp; Fault Audit Report", s_title)],
@@ -154,13 +154,13 @@ def build_technical_report() -> Path:
     story.append(Paragraph(
         f"Across 5.85 years of operational telemetry (January 2018 – November 2023; <b>{act_mwh:,.1f} MWh</b> valid gross AC output), "
         f"the 892.8 kW DC Farm Solar Array lost an estimated <b>{tot_loss:.1f} ± {tot_unc:.1f} MWh</b> (<b>{pct_loss:.2f}%</b> of actual output, "
-        f"averaging <b>{ann_loss:.1f} MWh/year</b>) to avoidable equipment and site-level faults—<b>8.7× more energy</b> than design-expected AC clipping "
-        f"(<b>{clip_mwh:.1f} MWh</b>, 0.79%). Just two fault classes account for <b>86.0%</b> of recoverable losses: inverter shutdowns/trips "
+        f"averaging <b>{ann_loss:.1f} MWh/year</b>) to avoidable equipment and site-level faults, compared with design-expected AC clipping of "
+        f"<b>{clip_mwh:.1f} MWh</b> (0.79%). Just two fault classes account for <b>86.0%</b> of recoverable losses: inverter shutdowns/trips "
         f"(<b>315.0 ± 8.3 MWh</b>, 57.6%) and silent multi-month string losses (<b>155.1 ± 24.4 MWh</b>, 28.4%) that never raised an inverter-off alarm. "
-        f"Losses are sharply concentrated: the top five worst inverters (<b>inv_06, inv_02, inv_07, inv_04, inv_24</b>) drove <b>{top5_share:.1f}%</b> "
-        f"of all inverter-level losses. Critically, two silent single-string faults on <b>inv_21</b> and <b>inv_05</b> remained active through the end "
-        f"of the dataset and represent immediate Monday-morning recovery targets. Recovering quantified faults restores annual weather-corrected "
-        f"Performance Ratio (PR') cleanly to the healthy fleet benchmark of <b>0.84–0.86</b> every year.",
+        f"Losses are concentrated: the top five worst inverters (<b>inv_06, inv_02, inv_07, inv_04, inv_24</b>) drove <b>{top5_share:.1f}%</b> "
+        f"of all inverter-level losses. Two silent single-string faults on <b>inv_21</b> and <b>inv_05</b> remained active through the end "
+        f"of the dataset and are the first recovery targets. Adding the quantified losses back brings annual weather-corrected "
+        f"Performance Ratio (PR') to <b>0.84–0.86</b> every year, close to the healthiest inverters (a consistency check, partly by construction).",
         s_body,
     ))
     story.append(Spacer(1, 4))
@@ -191,8 +191,8 @@ def build_technical_report() -> Path:
     story.append(kpi_tbl)
     story.append(Spacer(1, 8))
 
-    # Monday-Morning Action Plan Table (Right on Page 1!)
-    story.append(Paragraph("2. Priority Monday-Morning O&amp;M Recommendations", s_h1))
+    # Priority action plan table (page 1)
+    story.append(Paragraph("2. Priority O&amp;M Recommendations", s_h1))
     act_rows = [
         [
             Paragraph("Priority", s_tbl_hdr),
@@ -204,8 +204,8 @@ def build_technical_report() -> Path:
         [
             Paragraph("<b>P1</b><br/>Immediate", s_tbl_cell),
             Paragraph("<b>inv_21</b> &amp;<br/><b>inv_05</b>", s_tbl_cell),
-            Paragraph("Active unresolved ~1/6 string losses running through Nov 2023 (-16.5% to -17%, I_dc/peer = 0.83). Bleeding ~10 MWh/yr per unit silently.", s_tbl_cell),
-            Paragraph("Measure string currents inside ABB -S1B combiner boxes with clamp ammeter; replace blown 15 A string fuses and inspect MC4 terminations.", s_tbl_cell),
+            Paragraph("Active unresolved ~1/6 string losses running through Nov 2023 (-16.5% to -17%, I_dc/peer = 0.83). Losing ~10 MWh/yr per unit without an alarm.", s_tbl_cell),
+            Paragraph("Measure string currents inside ABB -S1B combiner boxes with clamp ammeter; check string fuses and inspect MC4 terminations.", s_tbl_cell),
             Paragraph("<b>High</b> (inv_21)<br/>Med-High (inv_05*)", s_tbl_cell),
         ],
         [
@@ -225,8 +225,8 @@ def build_technical_report() -> Path:
         [
             Paragraph("<b>P4</b><br/>Monitoring", s_tbl_cell),
             Paragraph("SCADA &amp;<br/>POA Sensor", s_tbl_cell),
-            Paragraph("1,011 h of inverter SCADA comms dropouts; field POA sensor is misaligned ~9.3° west (104.5 W/m² 15-min error); net meter reflects farm pump loads.", s_tbl_cell),
-            Paragraph("Deploy peer-current string-loss alert (I_dc/peer &lt; 0.88 for ≥2 h, 100% simulated recall / 0% FPR); realign POA sensor within ±0.5°–1.0° (IEC Class A).", s_tbl_cell),
+            Paragraph("1,011 h of inverter SCADA comms dropouts; field POA sensor is misaligned ~9.3° west (104.5 W/m² 15-min error); net meter consistent with an on-site farm load.", s_tbl_cell),
+            Paragraph("Deploy peer-current string-loss alert (I_dc/peer &lt; 0.88 for ≥2 h, caught all simulated faults ≥15% with no false alarms); realign POA sensor within ±0.5°–1.0° (IEC Class A).", s_tbl_cell),
             Paragraph("<b>High</b>", s_tbl_cell),
         ],
     ]
@@ -252,8 +252,8 @@ def build_technical_report() -> Path:
     # Key Monitoring Caveat Box on Page 1
     callout = Table(
         [[Paragraph(
-            "<b>Critical Data Audit Finding for Asset Owners:</b> The site revenue meter subtracts a <b>50–130 kW behind-the-meter agricultural irrigation load</b> "
-            "during May–July (28%–38% of daytime intervals) and cannot be used as gross PV output. Furthermore, operational data proves all 24 inverters have identical "
+            "<b>Critical Data Audit Finding for Asset Owners:</b> The site revenue meter reads <b>50–130 kW below the inverter sum</b>, consistent with a behind-the-meter farm irrigation load, "
+            "during May–July (28%–38% of daytime intervals) and cannot be used as gross PV output. Furthermore, operational data indicates all 24 inverters have identical "
             "installed capacity (<b>20 modules/string × 6 strings = 120 modules = 37.2 kW DC</b>, clipping at <b>30.0 kW AC</b>)—correcting unlinked 80/120/160/200 module counts in PVDAQ metadata.",
             s_tbl_cell,
         )]],
@@ -338,8 +338,8 @@ def build_technical_report() -> Path:
     ]))
     story.append(ann_tbl)
     story.append(Paragraph(
-        "*2023 covers January 1 – November 7 (10 complete calendar months). Adding quantified fault losses back to actual generation restores every single year's "
-        "weather-corrected PR' tightly to 0.839–0.858 (matching top healthy inverters inv_20 = 0.849 and inv_11 = 0.842), confirming internal accounting coherence.",
+        "*2023 covers January 1 – November 7 (10 complete calendar months). Adding quantified fault losses back to actual generation brings every year's "
+        "weather-corrected PR' to 0.839–0.858, near the healthiest inverters (inv_20 = 0.849, inv_11 = 0.842). Because losses are measured against peer inverters, this is a consistency check, not an independent validation.",
         s_small,
     ))
 
@@ -358,7 +358,7 @@ def build_technical_report() -> Path:
     ))
     story.append(_scaled_image(FIG_DIR / "b5_2_loss_pareto_and_reconciliation.png", usable_w, 4.75 * inch))
     story.append(Paragraph(
-        "Figure 2. Top left: cumulative recoverable fault losses with 95% GUM uncertainty vs. non-fault AC clipping. Top right: annual PR' coherence check. Bottom: 24-inverter Pareto ranking showing 42.3% of inverter losses concentrated in the top 5 units and 80% in the top 12.",
+        "Figure 2. Top left: cumulative recoverable fault losses with 95% GUM uncertainty vs. non-fault AC clipping. Top right: annual PR' consistency check. Bottom: 24-inverter Pareto ranking showing 42.3% of inverter losses concentrated in the top 5 units and 80% in the top 12.",
         s_small,
     ))
     story.append(Spacer(1, 5))
@@ -428,9 +428,9 @@ def build_technical_report() -> Path:
     story.append(Paragraph(
         "<b>Impact: inv_19 lost 24.8 MWh to string losses alone</b> (93% of its losses), exemplified by a 219-day continuous -33.9% deficit in Nov 2018–Jun 2019 "
         "(I_dc/peer = 0.66, V_dc/peer = 1.00, 0.5% zero power—<b>consistent with</b> 2 of 6 strings open-circuited without triggering any inverter-off alarm). "
-        "Crucially, identical -17% (~1/6 string) bands were <b>still active at the end of the dataset (Nov 2023)</b> on <b>inv_21</b> (running since Feb 2023) "
+        "Identical -17% (~1/6 string) bands were <b>still active at the end of the dataset (Nov 2023)</b> on <b>inv_21</b> (running since Feb 2023) "
         "and <b>inv_05</b> (running since Jul 2023, I_dc/peer = 0.83; <b>Confidence: High on inv_19/inv_21, Med-High on inv_05</b>). "
-        "<i>Action:</i> immediately clamp-test strings inside inv_21 and inv_05 combiner boxes, replace blown 15 A string fuses, and enable automated peer-current alerts.",
+        "<i>Action:</i> clamp-test strings inside the inv_21 and inv_05 combiner boxes, check string fuses, and enable automated peer-current alerts.",
         s_body,
     ))
 
@@ -606,7 +606,7 @@ def build_technical_report() -> Path:
 
     story.append(Paragraph("7.3 Key Limitations", s_h2))
     lims = [
-        "<b>No maintenance, cleaning, or inverter fault-code logs:</b> Diagnoses reflect electrical traces ('consistent with') rather than field-confirmed root causes; all detector accuracy metrics are simulated.",
+        "<b>No maintenance, cleaning, or inverter fault-code logs:</b> Diagnoses reflect electrical traces ('consistent with') rather than field-confirmed root causes; all detector accuracy metrics come from clean simulated step faults, so real-world detection will be lower.",
         "<b>Inverter-level telemetry only:</b> Data stops at the 24 string inverters (no string-combiner or module-level MLPE channels), so individual failed modules cannot be pinpointed without field clamp-meter checks.",
         "<b>Sensor &amp; telemetry gaps:</b> inv_05 lacks V_dc; no back-of-module temperature or GHI/DNI/DHI sensors exist; 2023 base data terminates on November 7; no financial tariff or curtailment contract data is modeled.",
     ]

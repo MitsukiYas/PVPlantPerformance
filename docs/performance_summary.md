@@ -44,7 +44,7 @@ where the multi-year POA-weighted average cell temperature is **$T_{c,\text{avg}
 
 *\*2023 ends on November 7 in the base Solar Data Prize dataset (`10` complete calendar months).*
 
-See [b2_2_pr_temperature_correction.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b2_2_pr_temperature_correction.png) and [b2_3_monthly_yoy_and_ranking.png](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/figures/b2_3_monthly_yoy_and_ranking.png).
+See [b2_2_pr_temperature_correction.png](../results/figures/b2_2_pr_temperature_correction.png) and [b2_3_monthly_yoy_and_ranking.png](../results/figures/b2_3_monthly_yoy_and_ranking.png).
 
 ### High-Level Plant Story (Symptoms Only — Causes to Be Confirmed in Phases B3–B4)
 1. **Early underperformance (Feb 2018 – Mar 2019):** The plant's worst sustained period (`PR_corr` between `0.652` and `0.732` across Feb–Mar 2018, Jul–Sep 2018, and Dec 2018–Mar 2019), followed by an abrupt recovery in **April 2019** (`0.815`).
@@ -56,7 +56,7 @@ See [b2_2_pr_temperature_correction.png](file:///C:/Users/Pedro/Documents/pv-pla
 
 ## 4. Inverter Ranking (2018–2023 Multi-Year `PR_corr`)
 
-Across all 24 identical `37.2 kW DC` inverters, multi-year `PR_corr` spans **`15.1` percentage points** (`0.849` top vs. `0.698` bottom — a **`63.5 MWh`** gap between the best and worst inverter). Full table in [b2_3_inverter_ranking.csv](file:///C:/Users/Pedro/Documents/pv-plant-performance/results/tables/b2_3_inverter_ranking.csv).
+Across all 24 identical `37.2 kW DC` inverters, multi-year `PR_corr` spans **`15.1` percentage points** (`0.849` top vs. `0.698` bottom — a **`63.5 MWh`** gap between the best and worst inverter). Full table in [b2_3_inverter_ranking.csv](../results/tables/b2_3_inverter_ranking.csv).
 
 | Tier | Inverters | Multi-Year `PR_corr` | Daytime Zero Hours (2018–23) | Key Symptom Pattern |
 |---|---|---:|---:|---|

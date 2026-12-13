@@ -404,7 +404,7 @@ def plot_b5_2_pareto_and_reconciliation(
     ax2.set_ylim(0.65, 0.91)
     ax2.set_xlabel("Year (2023 = Jan–Nov 7)")
     ax2.set_ylabel("Weather-Corrected PR'")
-    ax2.set_title("Coherence Check: Recovering Quantified Fault Losses Restores Healthy PR (~0.83–0.86)")
+    ax2.set_title("Consistency Check: Annual PR With Quantified Fault Losses Added Back")
     ax2.legend(loc="lower right", fontsize=8.2, frameon=True)
     ax2.grid(axis="y", alpha=0.3)
 
@@ -431,7 +431,7 @@ def plot_b5_2_pareto_and_reconciliation(
     l2, lb2 = ax3_r.get_legend_handles_labels()
     ax3.legend(l1 + l2, lb1 + lb2, loc="center right", fontsize=8.5, frameon=True)
 
-    fig.suptitle("Phase B5.1–B5.2 — Energy Loss Quantification, Cause Pareto & PR Coherence Reconciliation", fontsize=12.5, fontweight="bold")
+    fig.suptitle("Phase B5.1–B5.2 — Energy Loss Quantification, Cause Pareto & Annual PR Consistency Check", fontsize=12.5, fontweight="bold")
     plt.tight_layout()
     out_fig = FIG_DIR / "b5_2_loss_pareto_and_reconciliation.png"
     fig.savefig(out_fig, dpi=150)

@@ -1,44 +1,48 @@
 # PV Plant Performance & Fault Detection — NREL PVDAQ System 2107
 
-> **Independent analysis of public open operational data** from the **Farm Solar Array** (NREL PVDAQ System 2107, Arbuckle, CA — `892.8 kW DC`, `24 × ABB TRIO-27.6-TL-OUTD-S1B` inverters, `Jan 2018 – Nov 2023`).
->
-> 📄 **[Read the 6-Page Consultant Technical Report (`docs/technical_report.pdf`)](docs/technical_report.pdf)**
+Independent analysis of public operational data from the **Farm Solar Array** (NREL PVDAQ System 2107, Arbuckle, CA): 892.8 kW DC, 24 ABB TRIO-27.6 string inverters, January 2018 – November 2023.
+
+📄 **[Technical report (6 pages, PDF)](docs/technical_report.pdf)**
 
 ---
 
-## Core Question & Headline Results
+## Question
 
-**Engineering question:** *How much energy is a real commercial PV plant silently losing to inverter and string faults over six years of operation, how reliably can physics-based telemetry rules detect and quantify those losses, and could an irradiance sensor alignment or calibration error hide a real plant fault?*
+How much energy did a real commercial PV plant lose to inverter and string faults over six years, how well can simple physics-based rules detect those faults from monitoring data, and could an irradiance sensor error hide them?
 
-Across **5.85 years** of 15-minute operational telemetry (`7,915.2 MWh` valid gross AC output across 24 inverters):
+## Main Results
 
-- **Recoverable fault loss:** **`547.0 ± 35.4 MWh`** (`6.91%` of valid generation, averaging **`93.5 MWh/year`**) — **`8.7×` larger** than design-expected AC clipping (`62.6 MWh`, `0.79%`).
-- **Two dominant causes (`86.0%` of recoverable loss):** complete inverter shutdowns/trips (**`315.0 ± 8.3 MWh`**, `57.6%`) and **silent multi-month string losses** (**`155.1 ± 24.4 MWh`**, `28.4%`) that dropped DC current by `1/6` (`-17%`) or `2/6` (`-34%`) at normal DC voltage without ever tripping an inverter-off alarm.
-- **Sharp Pareto concentration:** the **top 5 inverters** (`inv_06`, `inv_02`, `inv_07`, `inv_04`, `inv_24`) account for **`42.3%`** of all inverter-level losses, and **two silent string losses (`inv_21` and `inv_05`) remained active** at the end of the dataset (November 2023).
-- **Internal accounting coherence:** adding quantified fault losses back to actual generation restores every single year's IEC 61724-1 weather-corrected Performance Ratio (`PR'`) tightly to **`0.839–0.858`** (matching the healthiest fleet units, `inv_20 = 0.849` and `inv_11 = 0.842`).
-- **Irradiance sensor error & alignment study (Thesis Link):** evaluating controlled tilt, azimuth, and calibration errors on System 2107's 2020 real weather (inverted from the field sensor's empirically detected `~9.3° W` azimuth offset via Erbs + Hay–Davies transposition, `closure RMSE = 1.7 W/m²`) proves that **`±0.5°` tilt alignment paired with an ISO 9060:2018 Class A EKO MS-80 pyranometer** keeps monitoring error below **`1.0 pp` worst-month PR** and **`10.8 W/m²` sub-daily** (`3.5×` below 1 offline inverter = `3.4 pp`), whereas typical field tilt (`±5°`) or calibration drift (`+5%` to `+10%`) masks **`1.1–2.2` offline inverters** (`68–130 MWh/yr`).
+- **547.0 ± 35.4 MWh of recoverable fault losses** (6.9% of the 7,915 MWh produced; 95% uncertainty following the GUM). Inverter trips and outages account for 58% and string losses for 28%.
+- **String losses raised no alarm.** DC current dropped in steps of 1/6 or 2/6 while DC voltage stayed normal. One inverter (inv_19) ran 219 days at about −34%, and inv_21 and inv_05 still showed a one-string loss when the data ends.
+- **Losses are concentrated.** Five inverters (inv_06, inv_02, inv_07, inv_04, inv_24) account for 42% of inverter-level losses.
+- **Detector performance (on SIMULATED faults):** the rules flagged every injected fault of 15% or more (200 cases) with no false alarms in 64 untouched healthy windows. They missed losses of 10% or less and caught 30% of the 12% losses.
+- **Sensor error study, linked to my thesis:** with the thesis alignment tolerance (±0.5°) and its EKO MS-80 (ISO 9060 Class A) pyranometer, the monthly PR error stays below 1 percentage point. A 5° tilt error or a 5% calibration error is enough to hide one offline inverter (3.4 points).
 
-![Energy Loss Quantification, Cause Pareto & Annual PR Reconciliation](results/figures/b5_2_loss_pareto_and_reconciliation.png)
+![Energy losses by cause, inverter ranking and annual PR](results/figures/b5_2_loss_pareto_and_reconciliation.png)
 
----
+## Data Issues Found Along the Way
 
-## Key Summary Metrics
+- **The revenue meter is net of an on-site load.** From May to July it reads 50–130 kW below the sum of the inverters, consistent with farm irrigation behind the meter. Gross PV output is taken from the inverter sum instead.
+- **About 1,010 h of SCADA dropouts** (all or several inverters reporting zero while the meter shows production) are flagged so they are not counted as outages.
+- **The plane-of-array pyranometer appears rotated about 9° west** of the array: model residuals are antisymmetric between morning and afternoon.
+- **Module-to-inverter mapping.** The metadata lists blocks of 80, 120, 160 and 200 modules without linking them to inverters. The data indicates 120 modules (6 strings of 20) per inverter: all 24 clip at 30 kW, have matching DC voltage and current on clear days, and faults appear in 1/6 current steps.
 
-| Dimension | Verified Metric | Notes |
+## Other Metrics
+
+| Metric | Value | Notes |
 |---|---|---|
-| **Plant Capacity (Verified)** | `892.8 kW DC` (`24 × 37.2 kW DC`, `30.0 kW` max AC) | Operational data proves uniform `20 × 6 = 120` modules/inverter (`DC/AC = 1.35` nom / `1.24` max) |
-| **Gross vs. Net Meter Audit** | `4,042` SCADA dropout intervals (`1,010.5 h`) isolated | Site revenue meter subtracts `50–130 kW` behind-the-meter farm irrigation pump load in May–Jul |
-| **Performance Ratio (IEC 61724-1)** | Median `PR' = 0.8071` (`T_cell,avg = 41.97 °C`) | SAPM temperature correction reduces Winter–Summer PR swing by **`63.2%`** (`60/73` valid months) |
-| **Physics Model (`pvlib`)** | `RMSE = 2.14 kW` (`7.1%` rated), `MAE = 1.28 kW`, `R² = 0.9492` | Calibrated strictly on 2020 healthy median (`L_sys = 6.29%`); validated out-of-sample on 2021 + 2023 (`n = 24,471`) |
-| **Fault Detection (Real Plant)** | `2,967` non-overlapping events (`0` per-inverter overlaps) | `1,449` off, `578` string loss, `934` partial derating, `6` plant-wide events |
-| **Detector Benchmark (*SIMULATED*)** | Rules: **`100.0%` recall / `0.0%` FPR / `F1 = 1.000`** | `100%` fault-class accuracy, `MDFS ≈ 13–14%`; Isolation Forest (`p≥4`): `100% / 0%`, `MDFS ≈ 8%` (binary only) |
-| **Recoverable Fault Losses** | **`547.0 ± 35.4 MWh`** (`95%` GUM uncertainty) | `315.0` off + `155.1` string + `39.3` plant-wide + `37.6` derating vs. `62.6 MWh` non-fault clipping |
+| Weather-corrected PR (median month) | 0.807 | SAPM cell temperature; reduces the winter–summer PR swing by 63% |
+| Expected-power model (pvlib) | RMSE 2.14 kW (7.1% of rated), R² = 0.949 | Calibrated on 2020; validated on 2021 and 2023 (n = 24,471) |
+| Detected real events | 2,967 | 1,449 off, 578 string loss, 934 partial derating, 6 plant-wide |
+| AC clipping (not a fault) | 62.6 MWh | Reported separately from fault losses |
+| Isolation Forest (SIMULATED faults) | Same recall at ≥ 1 h persistence; detects losses down to ~8% | Does not say which fault type occurred |
 
-> **Important Methodological Note (Simulated Evaluation & Open Data):**
-> Because the public NREL PVDAQ dataset does **not** include site maintenance logs, cleaning records, or inverter fault codes:
-> 1. All detector **recall, false-positive rate (FPR), F1, and Minimum Detectable Fault Size (MDFS)** numbers were measured on **SIMULATED faults** injected onto verified healthy 3-day windows from strictly reserved 2021 & 2023 test days (`200` fault cases + `64` untouched healthy controls).
-> 2. All real-plant root-cause interpretations are framed strictly as electrical signatures (**"consistent with"**) rather than field-confirmed mechanical failures.
-> 3. This is an **independent analysis of public open data**; the author was not employed by or affiliated with the plant operator.
+## Limitations
+
+1. The public dataset has no maintenance logs, fault codes or cleaning records. Detector recall, false alarms and minimum detectable fault size come from **SIMULATED** faults injected on healthy 2021 and 2023 days. The injected faults are clean step changes, so detection on real faults will be lower.
+2. Root causes are electrical signatures ("consistent with"), not field-confirmed failures.
+3. Losses are measured against the median of the other inverters, so adding them back brings each year's PR close to the healthy-inverter level by construction. That comparison is a consistency check, not an independent validation.
+4. This is an independent analysis of public open data; I was not employed by or affiliated with the plant operator.
 
 ---
 
@@ -113,14 +117,15 @@ pv-plant-performance/
 │   ├── model_validation.md         # Phase B3 physics model calibration & out-of-sample error analysis
 │   ├── faults.md                   # Phase B4 fault taxonomy, real catalog & SIMULATED rules vs. ML study
 │   ├── losses_and_sensor_study.md  # Phase B5 MWh losses, GUM uncertainty & thesis sensor study
-│   ├── decision_log.md             # Chronological engineering & audit decision log
-│   └── portfolio_drafts.md         # Ready-to-use CV lines, Notion summary & 2-min interview walkthrough
+│   └── decision_log.md             # Chronological engineering & audit decision log
 └── data/                           # Local raw CSVs & Parquet intermediates (git-ignored)
 ```
 
 ---
 
 ## Data Attribution & License
+
+The code in this repository is released under the [MIT License](LICENSE). The plant data is not included and keeps its own license, described below.
 
 This project uses public operational telemetry from the **NREL Photovoltaic Data Acquisition (PVDAQ)** open dataset (**System 2107 — Farm Solar Array**, 2023 Solar Data Prize base release, `2018–2023`), distributed under the **Creative Commons Attribution 4.0 International (CC BY 4.0)** license:
 
